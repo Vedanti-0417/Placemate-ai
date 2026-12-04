@@ -1,7 +1,8 @@
 """Pydantic schemas = request/response validation."""
-from datetime import datetime
+from datetime import date, datetime
+from typing import Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
 
 class UserCreate(BaseModel):
@@ -28,3 +29,47 @@ class LoginRequest(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+
+# ---------- Mock tests ----------
+class MockTestBase(BaseModel):
+    company: str = Field(min_length=1, max_length=100)
+    test_type: Literal["company", "ai_mock"] = "company"
+    score: float = Field(ge=0)
+    max_score: float = Field(gt=0)
+    taken_on: date
+    notes: Optional[str] = Field(default=None, max_length=1000)
+
+    @model_validator(mode="after")
+    def score_not_above_max(self):
+        if self.score > self.max_score:
+            raise ValueError("score cannot be greater than max_score")
+        return self
+
+
+class MockTestCreate(MockTestBase):
+    pass
+
+
+class MockTestUpdate(MockTestBase):
+    pass
+
+
+class MockTestOut(MockTestBase):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    percentage: float = 0.0
+
+    @model_validator(mode="after")
+    def compute_percentage(self):
+        self.percentage = round(self.score / self.max_score * 100, 1)
+        return self
+
+
+class MockTestSummary(BaseModel):
+    total_tests: int
+    average_percentage: float
+    best_percentage: float
+    latest_percentage: Optional[float]
+    trend: Literal["improving", "declining", "steady", "not_enough_data"]
