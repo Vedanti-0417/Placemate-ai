@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .database import Base, engine
-from .routers import auth
+from .routers import auth, mock_tests
 
 # Creates tables on startup (we'll move to Alembic migrations if time permits)
 Base.metadata.create_all(bind=engine)
@@ -19,6 +19,7 @@ app.add_middleware(
 )
 
 app.include_router(auth.router)
+app.include_router(mock_tests.router)
 
 
 @app.get("/api/health", tags=["health"])
