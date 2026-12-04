@@ -24,7 +24,7 @@ users 1 ──< reminders
 | role | VARCHAR(20) | student / admin |
 | created_at | TIMESTAMP | UTC |
 
-### mock_tests  (Day 2)
+### mock_tests  (implemented - Day 2)
 | Column | Type | Notes |
 |---|---|---|
 | id | INTEGER PK | |
@@ -75,14 +75,17 @@ users 1 ──< reminders
 | is_active | BOOLEAN | |
 | last_sent_at | TIMESTAMP | |
 
-## Planned API endpoints (target 5+, currently 4 done)
+## Planned API endpoints (target 5+, currently 10 done)
 | Method | Path | Status |
 |---|---|---|
 | GET | /api/health | Day 1 done |
 | POST | /api/auth/register | Day 1 done |
 | POST | /api/auth/login | Day 1 done |
 | GET | /api/auth/me | Day 1 done |
-| GET/POST/PUT/DELETE | /api/mock-tests | Day 2 |
+| POST | /api/mock-tests | Day 2 done |
+| GET | /api/mock-tests | Day 2 done |
+| GET | /api/mock-tests/summary | Day 2 done |
+| GET/PUT/DELETE | /api/mock-tests/{id} | Day 2 done |
 | POST | /api/resumes/analyze | Day 3 |
 | POST | /api/documents | Day 4 |
 | POST | /api/chat | Day 4 |
