@@ -1,0 +1,44 @@
+// All backend calls live here, so components stay simple.
+const BASE_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+const TOKEN_KEY = "placemate_token";
+
+export const getToken = () => localStorage.getItem(TOKEN_KEY);
+export const setToken = (t) => localStorage.setItem(TOKEN_KEY, t);
+export const clearToken = () => localStorage.removeItem(TOKEN_KEY);
+
+async function request(path, { method = "GET", body } = {}) {
+  const headers = { "Content-Type": "application/json" };
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const res = await fetch(`${BASE_URL}${path}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+
+  if (res.status === 204) return null;
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    // FastAPI returns detail as a string, or a list for validation errors
+    const detail = Array.isArray(data.detail)
+      ? data.detail.map((d) => d.msg).join(", ")
+      : data.detail || "Something went wrong";
+    const err = new Error(detail);
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
+export const api = {
+  register: (payload) => request("/api/auth/register", { method: "POST", body: payload }),
+  login: (payload) => request("/api/auth/login", { method: "POST", body: payload }),
+  me: () => request("/api/auth/me"),
+  listTests: () => request("/api/mock-tests"),
+  summary: () => request("/api/mock-tests/summary"),
+  createTest: (payload) => request("/api/mock-tests", { method: "POST", body: payload }),
+  updateTest: (id, payload) => request(`/api/mock-tests/${id}`, { method: "PUT", body: payload }),
+  deleteTest: (id) => request(`/api/mock-tests/${id}`, { method: "DELETE" }),
+};
