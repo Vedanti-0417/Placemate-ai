@@ -25,6 +25,18 @@ uvicorn app.main:app --reload
 
 Open http://127.0.0.1:8000/docs for interactive API docs.
 
+## AI configuration (optional)
+
+By default the resume analyzer uses a built-in rule-based checker (no key needed).
+To enable real AI review, edit `backend/.env`:
+
+```
+LLM_PROVIDER=gemini
+GEMINI_API_KEY=your-key-here
+```
+(or `LLM_PROVIDER=anthropic` with `ANTHROPIC_API_KEY`). Never commit your `.env`.
+If the AI service fails, the app automatically falls back to the rule-based review.
+
 ## Run the frontend locally
 
 ```bash
@@ -53,7 +65,7 @@ docs/              DB design, AI Usage Log
 ## Progress
 - [x] Day 1: setup, DB design, auth (register/login/me), 12 tests, CI
 - [x] Day 2: mock test tracker API (CRUD + summary), React frontend (login, register, dashboard, chart), 28 tests
-- [ ] Day 3: resume analyzer
+- [x] Day 3: resume analyzer (PDF upload, AI review via Gemini/Claude, rule-based fallback), 49 tests
 - [ ] Day 4: RAG interview coach
 - [ ] Day 5: n8n reminders
 - [ ] Day 6: tests, Docker, deployment

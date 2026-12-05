@@ -36,16 +36,19 @@ users 1 ──< reminders
 | taken_on | DATE | |
 | notes | TEXT | |
 
-### resumes  (Day 3)
+### resumes  (implemented - Day 3)
 | Column | Type | Notes |
 |---|---|---|
 | id | INTEGER PK | |
 | user_id | FK -> users.id | |
 | filename | VARCHAR(255) | |
-| extracted_text | TEXT | |
-| ai_score | INTEGER | 0-100 |
-| ai_feedback | TEXT | JSON string |
+| target_role | VARCHAR(100) | optional |
+| ai_score | INTEGER | 0-100, clamped |
+| ai_feedback | TEXT | JSON: summary, strengths, improvements, keywords |
+| analysis_source | VARCHAR(20) | ai / rule_based |
 | created_at | TIMESTAMP | |
+
+Design note: resume text is NOT stored (privacy); only the feedback is kept.
 
 ### documents  (Day 4 - RAG knowledge base)
 | Column | Type | Notes |
@@ -75,7 +78,7 @@ users 1 ──< reminders
 | is_active | BOOLEAN | |
 | last_sent_at | TIMESTAMP | |
 
-## Planned API endpoints (target 5+, currently 10 done)
+## Planned API endpoints (target 5+, currently 14 done)
 | Method | Path | Status |
 |---|---|---|
 | GET | /api/health | Day 1 done |
@@ -86,7 +89,9 @@ users 1 ──< reminders
 | GET | /api/mock-tests | Day 2 done |
 | GET | /api/mock-tests/summary | Day 2 done |
 | GET/PUT/DELETE | /api/mock-tests/{id} | Day 2 done |
-| POST | /api/resumes/analyze | Day 3 |
+| POST | /api/resumes/analyze | Day 3 done |
+| GET | /api/resumes, /api/resumes/{id} | Day 3 done |
+| DELETE | /api/resumes/{id} | Day 3 done |
 | POST | /api/documents | Day 4 |
 | POST | /api/chat | Day 4 |
 | GET | /api/reminders, POST /api/reminders | Day 5 |
