@@ -5,8 +5,17 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.config import settings
 from app.database import Base, get_db
 from app.main import app
+
+
+@pytest.fixture(autouse=True)
+def no_real_ai_calls(monkeypatch):
+    """Safety net: tests must NEVER call a real AI API, even if your .env has a key."""
+    monkeypatch.setattr(settings, "llm_provider", "none")
+    monkeypatch.setattr(settings, "gemini_api_key", "")
+    monkeypatch.setattr(settings, "anthropic_api_key", "")
 
 
 @pytest.fixture()
