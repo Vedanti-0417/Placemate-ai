@@ -73,3 +73,43 @@ class MockTestSummary(BaseModel):
     best_percentage: float
     latest_percentage: Optional[float]
     trend: Literal["improving", "declining", "steady", "not_enough_data"]
+
+
+# ---------- Resume analysis ----------
+class ResumeAnalysis(BaseModel):
+    """The structure we require from the AI (and from the rule-based fallback)."""
+
+    score: int
+    summary: str = ""
+    strengths: list[str] = Field(default_factory=list)
+    improvements: list[str] = Field(default_factory=list)
+    missing_keywords: list[str] = Field(default_factory=list)
+    source: Literal["ai", "rule_based"] = "ai"
+    notice: Optional[str] = None
+
+    @model_validator(mode="after")
+    def clean(self):
+        # Never trust AI output: clamp the score and cap list sizes
+        self.score = max(0, min(100, int(self.score)))
+        self.strengths = [str(s)[:300] for s in self.strengths][:6]
+        self.improvements = [str(s)[:300] for s in self.improvements][:8]
+        self.missing_keywords = [str(s)[:50] for s in self.missing_keywords][:12]
+        self.summary = self.summary[:600]
+        return self
+
+
+class ResumeOut(BaseModel):
+    id: int
+    filename: str
+    target_role: Optional[str]
+    created_at: datetime
+    analysis: ResumeAnalysis
+
+
+class ResumeListItem(BaseModel):
+    id: int
+    filename: str
+    target_role: Optional[str]
+    ai_score: int
+    analysis_source: str
+    created_at: datetime

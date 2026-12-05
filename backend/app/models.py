@@ -37,3 +37,20 @@ class MockTest(Base):
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     user: Mapped["User"] = relationship(back_populates="mock_tests")
+
+
+class Resume(Base):
+    """One resume analysis. We store the AI feedback, NOT the resume text (less personal data)."""
+
+    __tablename__ = "resumes"
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    filename: Mapped[str] = mapped_column(String(255))
+    target_role: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    ai_score: Mapped[int] = mapped_column()
+    ai_feedback: Mapped[str] = mapped_column(Text)  # JSON string of the analysis
+    analysis_source: Mapped[str] = mapped_column(String(20))  # ai | rule_based
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), index=True
+    )
