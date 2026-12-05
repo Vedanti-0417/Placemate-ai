@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
+import Resume from "./pages/Resume";
 import Register from "./pages/Register";
 
 // Redirects to /login when not signed in
@@ -22,6 +23,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Protected><Dashboard /></Protected>} />
+      <Route path="/resume" element={<Protected><Resume /></Protected>} />
       <Route path="/login" element={<PublicOnly><Login /></PublicOnly>} />
       <Route path="/register" element={<PublicOnly><Register /></PublicOnly>} />
       <Route path="*" element={<Navigate to="/" replace />} />

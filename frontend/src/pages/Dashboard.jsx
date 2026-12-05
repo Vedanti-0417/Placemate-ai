@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 import { useAuth } from "../AuthContext";
+import Header from "../components/Header";
 import ProgressChart from "../components/ProgressChart";
 import SummaryCards from "../components/SummaryCards";
 import TestForm from "../components/TestForm";
 import TestList from "../components/TestList";
 
 export default function Dashboard() {
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
   const [tests, setTests] = useState([]);
   const [summary, setSummary] = useState(null);
   const [editing, setEditing] = useState(null);
@@ -47,13 +48,7 @@ export default function Dashboard() {
 
   return (
     <div className="container">
-      <header className="topbar">
-        <div>
-          <h1>PlaceMate AI</h1>
-          <span className="muted">Welcome, {user.full_name}</span>
-        </div>
-        <button className="secondary" onClick={logout}>Log out</button>
-      </header>
+      <Header />
 
       {error && <div className="error">{error}</div>}
       <SummaryCards summary={summary} />

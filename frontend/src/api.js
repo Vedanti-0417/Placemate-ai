@@ -7,14 +7,17 @@ export const setToken = (t) => localStorage.setItem(TOKEN_KEY, t);
 export const clearToken = () => localStorage.removeItem(TOKEN_KEY);
 
 async function request(path, { method = "GET", body } = {}) {
-  const headers = { "Content-Type": "application/json" };
+  const headers = {};
+  const isForm = body instanceof FormData;
+  // For FormData the browser sets Content-Type (with boundary) automatically
+  if (body && !isForm) headers["Content-Type"] = "application/json";
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
 
   const res = await fetch(`${BASE_URL}${path}`, {
     method,
     headers,
-    body: body ? JSON.stringify(body) : undefined,
+    body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
   });
 
   if (res.status === 204) return null;
@@ -41,4 +44,13 @@ export const api = {
   createTest: (payload) => request("/api/mock-tests", { method: "POST", body: payload }),
   updateTest: (id, payload) => request(`/api/mock-tests/${id}`, { method: "PUT", body: payload }),
   deleteTest: (id) => request(`/api/mock-tests/${id}`, { method: "DELETE" }),
+  analyzeResume: (file, targetRole) => {
+    const form = new FormData();
+    form.append("file", file);
+    if (targetRole) form.append("target_role", targetRole);
+    return request("/api/resumes/analyze", { method: "POST", body: form });
+  },
+  listResumes: () => request("/api/resumes"),
+  getResume: (id) => request(`/api/resumes/${id}`),
+  deleteResume: (id) => request(`/api/resumes/${id}`, { method: "DELETE" }),
 };
