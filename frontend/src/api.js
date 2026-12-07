@@ -53,4 +53,15 @@ export const api = {
   listResumes: () => request("/api/resumes"),
   getResume: (id) => request(`/api/resumes/${id}`),
   deleteResume: (id) => request(`/api/resumes/${id}`, { method: "DELETE" }),
+  uploadDocument: (file, title) => {
+    const form = new FormData();
+    form.append("file", file);
+    if (title) form.append("title", title);
+    return request("/api/documents", { method: "POST", body: form });
+  },
+  listDocuments: () => request("/api/documents"),
+  deleteDocument: (id) => request(`/api/documents/${id}`, { method: "DELETE" }),
+  chat: (message) => request("/api/chat", { method: "POST", body: { message } }),
+  chatHistory: () => request("/api/chat/history"),
+  clearChat: () => request("/api/chat/history", { method: "DELETE" }),
 };

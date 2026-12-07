@@ -7,7 +7,7 @@ Database: SQLite (dev) / PostgreSQL (prod). ORM: SQLAlchemy.
 ```
 users 1 ──< mock_tests
 users 1 ──< resumes
-users 1 ──< documents 1 ──< (vector chunks in Chroma)
+users 1 ──< documents 1 ──< document_chunks (text + embedding)
 users 1 ──< chat_messages
 users 1 ──< reminders
 ```
@@ -50,23 +50,39 @@ users 1 ──< reminders
 
 Design note: resume text is NOT stored (privacy); only the feedback is kept.
 
-### documents  (Day 4 - RAG knowledge base)
+### documents  (implemented - Day 4, RAG knowledge base)
 | Column | Type | Notes |
 |---|---|---|
 | id | INTEGER PK | |
 | user_id | FK -> users.id | |
 | title | VARCHAR(255) | |
 | filename | VARCHAR(255) | |
-| chunk_count | INTEGER | chunks stored in vector DB |
+| chunk_count | INTEGER | |
 | created_at | TIMESTAMP | |
 
-### chat_messages  (Day 4)
+### document_chunks  (implemented - Day 4, our "vector store")
+| Column | Type | Notes |
+|---|---|---|
+| id | INTEGER PK | |
+| document_id | FK -> documents.id | cascade delete |
+| user_id | FK -> users.id | search is always filtered by this (privacy boundary) |
+| chunk_index | INTEGER | order inside the document |
+| text | TEXT | ~800 characters, 150 overlap |
+| embedding | TEXT (JSON) | list of floats, NULL when embeddings are off/failed |
+
+Design note: vectors live in SQLite and are compared with cosine similarity in Python. With a
+few hundred chunks per student this is fast and needs no extra service. For thousands of users the
+production swap is pgvector or Chroma behind the same `retrieve()` function.
+
+### chat_messages  (implemented - Day 4)
 | Column | Type | Notes |
 |---|---|---|
 | id | INTEGER PK | |
 | user_id | FK -> users.id | |
 | role | VARCHAR(10) | user / assistant |
 | content | TEXT | |
+| sources | TEXT (JSON) | citations shown under the answer |
+| mode | VARCHAR(20) | ai / extractive / no_context |
 | created_at | TIMESTAMP | |
 
 ### reminders  (Day 5 - n8n)
@@ -78,7 +94,7 @@ Design note: resume text is NOT stored (privacy); only the feedback is kept.
 | is_active | BOOLEAN | |
 | last_sent_at | TIMESTAMP | |
 
-## Planned API endpoints (target 5+, currently 14 done)
+## Planned API endpoints (target 5+, currently 20 done)
 | Method | Path | Status |
 |---|---|---|
 | GET | /api/health | Day 1 done |
@@ -92,6 +108,8 @@ Design note: resume text is NOT stored (privacy); only the feedback is kept.
 | POST | /api/resumes/analyze | Day 3 done |
 | GET | /api/resumes, /api/resumes/{id} | Day 3 done |
 | DELETE | /api/resumes/{id} | Day 3 done |
-| POST | /api/documents | Day 4 |
-| POST | /api/chat | Day 4 |
+| POST/GET | /api/documents | Day 4 done |
+| DELETE | /api/documents/{id} | Day 4 done |
+| POST | /api/chat | Day 4 done |
+| GET/DELETE | /api/chat/history | Day 4 done |
 | GET | /api/reminders, POST /api/reminders | Day 5 |

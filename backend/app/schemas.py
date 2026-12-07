@@ -113,3 +113,53 @@ class ResumeListItem(BaseModel):
     ai_score: int
     analysis_source: str
     created_at: datetime
+
+
+# ---------- Documents + chat (RAG) ----------
+class DocumentOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    title: str
+    filename: str
+    chunk_count: int
+    created_at: datetime
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=2000)
+
+    @model_validator(mode="after")
+    def not_blank(self):
+        self.message = self.message.strip()
+        if not self.message:
+            raise ValueError("message cannot be blank")
+        return self
+
+
+class Source(BaseModel):
+    ref: int  # the [1], [2] number the answer cites
+    document_id: int
+    title: str
+    snippet: str
+    score: float
+
+
+class ChatResponse(BaseModel):
+    answer: str
+    sources: list[Source]
+    mode: Literal["ai", "extractive", "no_context"]
+    notice: Optional[str] = None
+
+
+class ChatMessageOut(BaseModel):
+    id: int
+    role: Literal["user", "assistant"]
+    content: str
+    sources: list[Source] = Field(default_factory=list)
+    mode: Optional[str] = None
+    created_at: datetime
+
+
+class DocumentUploadOut(DocumentOut):
+    indexing: Literal["vector", "keyword"]  # how this document will be searched

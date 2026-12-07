@@ -18,6 +18,19 @@ class Settings(BaseSettings):
     anthropic_model: str = "claude-haiku-5-5"
     llm_timeout_seconds: float = 60.0
 
+    # --- Embeddings for RAG: "none" (keyword/BM25 search) or "gemini" (vector search) ---
+    embedding_provider: str = "none"
+    gemini_embedding_model: str = "gemini-embedding-001"
+    embedding_dimensions: int = 768  # 0 = model default (3072, much larger to store)
+
+    # --- RAG / chat limits ---
+    chunk_size: int = 800  # characters per chunk
+    chunk_overlap: int = 150
+    retrieval_top_k: int = 4
+    max_documents_per_user: int = 20
+    max_chunks_per_document: int = 300
+    max_chat_messages_per_day: int = 100
+
     # --- Resume upload limits ---
     max_upload_mb: float = 5.0
     max_analyses_per_day: int = 20  # protects your API quota from abuse

@@ -13,6 +13,7 @@ export default function Header() {
       <nav className="nav">
         <NavLink to="/" end>Dashboard</NavLink>
         <NavLink to="/resume">Resume</NavLink>
+        <NavLink to="/coach">Coach</NavLink>
         <button className="secondary" onClick={logout}>Log out</button>
       </nav>
     </header>

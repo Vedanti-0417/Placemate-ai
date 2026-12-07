@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./AuthContext";
+import Coach from "./pages/Coach";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
 import Resume from "./pages/Resume";
@@ -23,6 +24,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Protected><Dashboard /></Protected>} />
+      <Route path="/coach" element={<Protected><Coach /></Protected>} />
       <Route path="/resume" element={<Protected><Resume /></Protected>} />
       <Route path="/login" element={<PublicOnly><Login /></PublicOnly>} />
       <Route path="/register" element={<PublicOnly><Register /></PublicOnly>} />

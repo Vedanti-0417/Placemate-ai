@@ -37,15 +37,17 @@ def _post_with_retry(url: str, headers: dict, payload: dict, attempts: int = 3) 
     raise LLMError(f"AI provider request failed ({last})")
 
 
-def _gemini(system: str, user: str) -> str:
+def _gemini(system: str, user: str, json_mode: bool) -> str:
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{settings.gemini_model}:generateContent"
     headers = {"x-goog-api-key": settings.gemini_api_key, "Content-Type": "application/json"}
     payload = {
         "systemInstruction": {"parts": [{"text": system}]},
         "contents": [{"role": "user", "parts": [{"text": user}]}],
         # Thinking tokens may count toward this limit, so keep it generous
-        "generationConfig": {"responseMimeType": "application/json", "maxOutputTokens": 4096},
+        "generationConfig": {"maxOutputTokens": 4096},
     }
+    if json_mode:
+        payload["generationConfig"]["responseMimeType"] = "application/json"
     data = _post_with_retry(url, headers, payload)
     try:
         parts = data["candidates"][0]["content"]["parts"]
@@ -75,8 +77,17 @@ def _anthropic(system: str, user: str) -> str:
 
 def generate_json(system: str, user: str) -> str:
     """Returns the model's raw text (expected to be JSON)."""
+    return _generate(system, user, json_mode=True)
+
+
+def generate_text(system: str, user: str) -> str:
+    """Returns the model's plain-text answer (used by the interview coach)."""
+    return _generate(system, user, json_mode=False)
+
+
+def _generate(system: str, user: str, json_mode: bool) -> str:
     if settings.llm_provider == "gemini":
-        return _gemini(system, user)
+        return _gemini(system, user, json_mode)
     if settings.llm_provider == "anthropic":
         return _anthropic(system, user)
     raise LLMError("No LLM provider configured")

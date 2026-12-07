@@ -72,3 +72,29 @@ input[type="file"] { padding: 7px; }
   .topbar { flex-direction: column; align-items: flex-start; gap: 10px; }
   .result-head { flex-direction: column; align-items: flex-start; }
 }
+
+/* ---- coach / RAG ---- */
+.coach-layout { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
+@media (max-width: 800px) { .coach-layout { grid-template-columns: 1fr; } }
+.success { background: #dcfce7; color: #166534; padding: 10px 12px; border-radius: 8px; font-size: 0.9rem; margin: 8px 0; }
+.doc-list { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.doc-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; background: #f9fafb; border-radius: 8px; }
+.chat { display: flex; flex-direction: column; min-height: 520px; }
+.chat-head { display: flex; justify-content: space-between; align-items: center; }
+.chat-head h2 { margin: 0; }
+.messages { flex: 1; overflow-y: auto; max-height: 460px; display: flex; flex-direction: column; gap: 12px; padding: 12px 0; }
+.msg { display: flex; flex-direction: column; max-width: 85%; }
+.msg.user { align-self: flex-end; align-items: flex-end; }
+.bubble { padding: 10px 14px; border-radius: 14px; white-space: pre-wrap; word-break: break-word; font-size: 0.95rem; line-height: 1.45; }
+.msg.user .bubble { background: #4f46e5; color: #fff; border-bottom-right-radius: 4px; }
+.msg.bot .bubble { background: #f3f4f6; border-bottom-left-radius: 4px; }
+.typing { color: #6b7280; font-style: italic; }
+.notice.small { font-size: 0.8rem; padding: 6px 10px; margin-top: 6px; }
+.sources { font-size: 0.85rem; margin-top: 4px; }
+.sources ol { margin: 6px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+.chat-input { display: flex; gap: 8px; margin-top: 8px; }
+.chat-input button { margin-top: 0; }
+.empty { text-align: center; padding: 24px 8px; }
+.empty .chips { justify-content: center; }
+.chip-btn { background: #eef2ff; color: #3730a3; margin: 0; padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 500; }
+.chip-btn:hover { background: #e0e7ff; }

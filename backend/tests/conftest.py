@@ -16,6 +16,7 @@ def no_real_ai_calls(monkeypatch):
     monkeypatch.setattr(settings, "llm_provider", "none")
     monkeypatch.setattr(settings, "gemini_api_key", "")
     monkeypatch.setattr(settings, "anthropic_api_key", "")
+    monkeypatch.setattr(settings, "embedding_provider", "none")
 
 
 @pytest.fixture()
