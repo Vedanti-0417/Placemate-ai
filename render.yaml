@@ -1,0 +1,48 @@
+# Render Blueprint: creates the database, the API and the website together.
+# How to use: see docs/DEPLOYMENT.md
+databases:
+  - name: placemate-db
+    databaseName: placemate
+    user: placemate
+    plan: free            # free databases expire after 30 days: see docs/DEPLOYMENT.md
+
+services:
+  # ---- Backend API (Docker) ----
+  - type: web
+    name: placemate-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: placemate-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true          # random, 256-bit
+      - key: N8N_API_KEY
+        generateValue: true          # copy it from the dashboard into n8n
+      - key: CORS_ORIGINS
+        sync: false                  # you type your website address when prompted
+      - key: FRONTEND_URL
+        sync: false                  # same address, used inside reminder emails
+      - key: LLM_PROVIDER
+        value: none                  # change to gemini + add GEMINI_API_KEY for AI features
+
+  # ---- Website (static files on a CDN) ----
+  - type: web
+    name: placemate-web
+    runtime: static
+    buildCommand: cd frontend && npm ci && npm run build
+    staticPublishPath: frontend/dist
+    routes:
+      - type: rewrite               # React Router: every path serves index.html
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        sync: false                  # you type your API address, e.g. https://placemate-api.onrender.com

@@ -1,12 +1,19 @@
 """Application settings, loaded from environment variables / .env file."""
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DEFAULT_SECRET_KEY = "dev-only-change-me"
 
 
 class Settings(BaseSettings):
-    # SQLite for development; switch to PostgreSQL by changing this URL
+    # "development" (default) or "production". Production refuses to start with unsafe settings.
+    environment: str = "development"
+    # SQLite for development. Hosting providers give a PostgreSQL URL: just paste it here.
     database_url: str = "sqlite:///./placemate.db"
     # CHANGE THIS in .env for any real deployment
-    secret_key: str = "dev-only-change-me"
+    secret_key: str = DEFAULT_SECRET_KEY
+    # Websites allowed to call this API from a browser, comma separated
+    cors_origins: str = "http://localhost:5173,http://localhost:3000"
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
 
@@ -48,6 +55,26 @@ class Settings(BaseSettings):
     login_window_seconds: int = 900  # 15 minutes
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    @field_validator("database_url")
+    @classmethod
+    def use_psycopg_driver(cls, url: str) -> str:
+        """Hosts hand out 'postgres://...' or 'postgresql://...'; SQLAlchemy needs the driver named."""
+        for prefix in ("postgres://", "postgresql://"):
+            if url.startswith(prefix):
+                return "postgresql+psycopg://" + url[len(prefix):]
+        return url
+
+    @model_validator(mode="after")
+    def refuse_unsafe_production(self):
+        if self.environment.lower() == "production":
+            if self.secret_key == DEFAULT_SECRET_KEY or len(self.secret_key) < 32:
+                raise ValueError("In production, SECRET_KEY must be a random string of at least 32 characters")
+        return self
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip().rstrip("/") for o in self.cors_origins.split(",") if o.strip()]
 
 
 settings = Settings()

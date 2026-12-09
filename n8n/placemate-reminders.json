@@ -30,7 +30,7 @@
           "parameters": [
             {
               "name": "X-API-Key",
-              "value": "gSKPf_ddcaxIlNsoI_sjs-ryON1sAJGecdihXAXwsB0"
+              "value": "PASTE_YOUR_N8N_API_KEY_HERE"
             }
           ]
         },
@@ -105,7 +105,7 @@
           "parameters": [
             {
               "name": "X-API-Key",
-              "value": "gSKPf_ddcaxIlNsoI_sjs-ryON1sAJGecdihXAXwsB0"
+              "value": "PASTE_YOUR_N8N_API_KEY_HERE"
             }
           ]
         },

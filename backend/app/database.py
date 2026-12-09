@@ -6,7 +6,8 @@ from .config import settings
 
 # check_same_thread is only needed for SQLite
 connect_args = {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
-engine = create_engine(settings.database_url, connect_args=connect_args)
+# pool_pre_ping: test a connection before use, so a connection the host closed while idle is replaced
+engine = create_engine(settings.database_url, connect_args=connect_args, pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 

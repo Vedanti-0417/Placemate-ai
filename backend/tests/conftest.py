@@ -1,4 +1,6 @@
 """Test setup: each test gets a fresh in-memory database."""
+import os
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -27,13 +29,22 @@ def reset_login_throttle():
     login_throttle.clear()
 
 
+# Set TEST_DATABASE_URL (e.g. a PostgreSQL URL) to run the whole suite on a real server database.
+# Without it, tests use a fast in-memory SQLite database.
+TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL")
+
+
 @pytest.fixture()
 def client():
-    engine = create_engine(
-        "sqlite://",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,  # share one in-memory DB across connections
-    )
+    if TEST_DATABASE_URL:
+        engine = create_engine(TEST_DATABASE_URL, pool_pre_ping=True)
+        Base.metadata.drop_all(bind=engine)
+    else:
+        engine = create_engine(
+            "sqlite://",
+            connect_args={"check_same_thread": False},
+            poolclass=StaticPool,  # share one in-memory DB across connections
+        )
     TestingSession = sessionmaker(bind=engine, autoflush=False, autocommit=False)
     Base.metadata.create_all(bind=engine)
 
@@ -48,6 +59,9 @@ def client():
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()
+    if TEST_DATABASE_URL:
+        Base.metadata.drop_all(bind=engine)
+    engine.dispose()
 
 
 USER = {"full_name": "Asha Patil", "email": "asha@example.com", "password": "StrongPass123"}

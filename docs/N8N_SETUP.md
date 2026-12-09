@@ -66,6 +66,12 @@ The first run downloads n8n and takes a few minutes. If it complains about your 
 2. Click **Execute workflow** again. Nobody is due now, so no second email is sent (that proves `/sent` worked).
 3. Toggle the workflow **Active** (top right) so it runs every day at 8 AM.
 
+## Using the deployed backend instead of localhost
+
+In the two HTTP Request nodes, change `http://localhost:8000` to your API address (for example `https://placemate-api.onrender.com`) and use the `N8N_API_KEY` value from the Render dashboard (Environment tab). A free Render service sleeps after 15 idle minutes and needs about a minute to wake, so the first call of the day can be slow: set the HTTP Request node timeout to 120 seconds.
+
+If you ever host n8n itself on a free Render service, note that free services block outbound SMTP ports (25, 465, 587), so email sending would fail there. Keep n8n on your own computer or use a host that allows SMTP.
+
 ## Limits to mention honestly
 
 - n8n runs on your PC, so the 8 AM schedule only fires while the PC and n8n are running. For real use, host n8n (n8n Cloud or a small server).

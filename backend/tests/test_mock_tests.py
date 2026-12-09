@@ -1,4 +1,3 @@
-from tests.conftest import USER
 
 TEST = {
     "company": "TCS",

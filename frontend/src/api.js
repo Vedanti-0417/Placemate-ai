@@ -1,5 +1,6 @@
 // All backend calls live here, so components stay simple.
-const BASE_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+// ?? (not ||): an EMPTY value means "same site" (used behind nginx); only a missing value uses the dev default
+const BASE_URL = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000";
 const TOKEN_KEY = "placemate_token";
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY);

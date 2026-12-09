@@ -6,6 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from .config import settings
 from .database import Base, engine
 from .routers import auth, automation, chat, documents, mock_tests, reminders, resumes
 
@@ -19,7 +20,7 @@ app = FastAPI(title="PlaceMate AI", version="0.5.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:3000"],  # React dev servers
+    allow_origins=settings.cors_origin_list,  # set CORS_ORIGINS in production
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

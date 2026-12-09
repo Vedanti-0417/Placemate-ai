@@ -1,0 +1,34 @@
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    # API calls are forwarded to the backend container (so the browser sees ONE site: no CORS needed)
+    location /api/ {
+        # Docker's DNS + a variable: nginx starts even if the backend is still booting
+        resolver 127.0.0.11 valid=10s ipv6=off;
+        set $backend ${BACKEND_URL};
+        proxy_pass $backend;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 90s;      # AI answers can be slow
+        client_max_body_size 6m;     # uploads are limited to 5 MB by the backend
+    }
+
+    # Built files have hashed names, so they can be cached for a long time
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+
+    # React Router: any other path must return index.html
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

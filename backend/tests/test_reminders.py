@@ -1,7 +1,6 @@
 import pytest
 
 from app.services import reminder_service
-from tests.conftest import USER
 
 
 def _other_headers(client):

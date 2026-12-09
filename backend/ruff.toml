@@ -1,0 +1,4 @@
+# Linter settings (run: ruff check .)
+line-length = 120
+target-version = "py312"
+exclude = [".venv", "__pycache__"]
