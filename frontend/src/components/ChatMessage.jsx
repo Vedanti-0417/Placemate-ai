@@ -9,6 +9,11 @@ export default function ChatMessage({ message }) {
     <div className={`msg ${isUser ? "user" : "bot"}`}>
       <div className="bubble">{message.content}</div>
       {!isUser && message.notice && <div className="notice small">{message.notice}</div>}
+      {!isUser && message.timing && (
+        <div className="timing muted">
+          {(message.timing.total / 1000).toFixed(1)}s total (notes search {message.timing.search} ms, AI {(message.timing.ai / 1000).toFixed(1)}s)
+        </div>
+      )}
       {!isUser && message.sources?.length > 0 && (
         <div className="sources">
           <button className="link" onClick={() => setOpen(!open)}>

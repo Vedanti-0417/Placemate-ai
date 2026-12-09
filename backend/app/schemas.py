@@ -150,6 +150,8 @@ class ChatResponse(BaseModel):
     sources: list[Source]
     mode: Literal["ai", "extractive", "no_context"]
     notice: Optional[str] = None
+    retrieval_ms: int = 0  # time spent searching your notes
+    llm_ms: int = 0  # time spent waiting for the AI service
 
 
 class ChatMessageOut(BaseModel):
@@ -163,3 +165,29 @@ class ChatMessageOut(BaseModel):
 
 class DocumentUploadOut(DocumentOut):
     indexing: Literal["vector", "keyword"]  # how this document will be searched
+
+
+# ---------- Reminders & automation ----------
+class ReminderSettings(BaseModel):
+    frequency: Literal["daily", "weekly"] = "daily"
+    is_active: bool = False
+
+
+class ReminderOut(ReminderSettings):
+    last_sent_at: Optional[datetime] = None
+
+
+class ReminderPreview(BaseModel):
+    subject: str
+    body: str
+
+
+class DueReminder(BaseModel):
+    """What n8n receives: everything needed to send one email."""
+
+    reminder_id: int
+    email: EmailStr
+    name: str
+    frequency: Literal["daily", "weekly"]
+    subject: str
+    body: str

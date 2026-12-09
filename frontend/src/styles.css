@@ -98,3 +98,15 @@ input[type="file"] { padding: 7px; }
 .empty .chips { justify-content: center; }
 .chip-btn { background: #eef2ff; color: #3730a3; margin: 0; padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 500; }
 .chip-btn:hover { background: #e0e7ff; }
+
+.timing { font-size: 0.72rem; margin-top: 4px; }
+
+/* ---- reminders ---- */
+.reminder-row { flex-wrap: wrap; align-items: center; margin-top: 4px; }
+.reminder-row select { width: auto; }
+.reminder-row button { margin-top: 0; }
+.check { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; }
+.check input { width: auto; }
+.ok { color: #16a34a; font-size: 0.9rem; margin: 8px 0 0; }
+.preview { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; margin-top: 12px; }
+.preview pre { white-space: pre-wrap; font-family: inherit; font-size: 0.88rem; margin: 8px 0 0; }

@@ -85,16 +85,16 @@ production swap is pgvector or Chroma behind the same `retrieve()` function.
 | mode | VARCHAR(20) | ai / extractive / no_context |
 | created_at | TIMESTAMP | |
 
-### reminders  (Day 5 - n8n)
+### reminders  (implemented - Day 5, n8n)
 | Column | Type | Notes |
 |---|---|---|
 | id | INTEGER PK | |
-| user_id | FK -> users.id | |
+| user_id | FK -> users.id | UNIQUE: one setting row per user |
 | frequency | VARCHAR(10) | daily / weekly |
 | is_active | BOOLEAN | |
-| last_sent_at | TIMESTAMP | |
+| last_sent_at | TIMESTAMP | set by n8n after the email is sent |
 
-## Planned API endpoints (target 5+, currently 20 done)
+## Planned API endpoints (target 5+, currently 25 done)
 | Method | Path | Status |
 |---|---|---|
 | GET | /api/health | Day 1 done |
@@ -112,4 +112,7 @@ production swap is pgvector or Chroma behind the same `retrieve()` function.
 | DELETE | /api/documents/{id} | Day 4 done |
 | POST | /api/chat | Day 4 done |
 | GET/DELETE | /api/chat/history | Day 4 done |
-| GET | /api/reminders, POST /api/reminders | Day 5 |
+| GET, PUT | /api/reminders | Day 5 done |
+| GET | /api/reminders/preview | Day 5 done |
+| GET | /api/internal/reminders/due (n8n, API key) | Day 5 done |
+| POST | /api/internal/reminders/{id}/sent (n8n, API key) | Day 5 done |

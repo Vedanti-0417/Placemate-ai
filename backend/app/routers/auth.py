@@ -8,6 +8,7 @@ from .. import models, schemas
 from ..database import get_db
 from ..deps import get_current_user
 from ..security import create_access_token, hash_password, verify_password
+from ..services.throttle import login_throttle
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -30,10 +31,14 @@ def register(data: schemas.UserCreate, db: Session = Depends(get_db)):
 
 
 def _authenticate(db: Session, email: str, password: str) -> models.User:
-    user = db.scalar(select(models.User).where(models.User.email == email.lower()))
+    key = email.lower()
+    login_throttle.check(key)  # locked? even the right password is refused until the window passes
+    user = db.scalar(select(models.User).where(models.User.email == key))
     # Same error for unknown email and wrong password: don't leak which one failed
     if not user or not verify_password(password, user.hashed_password):
+        login_throttle.record_failure(key)
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Incorrect email or password")
+    login_throttle.reset(key)
     return user
 
 

@@ -51,6 +51,12 @@ npm run dev
 
 Open http://localhost:5173 (backend must be running on port 8000).
 
+## Reminder automation (n8n)
+
+Students can turn on daily/weekly progress emails from the dashboard. An n8n workflow
+(`n8n/placemate-reminders.json`) asks the backend who is due, sends the emails and reports back.
+The backend owns all the rules; n8n only schedules and delivers. Full guide: `docs/N8N_SETUP.md`.
+
 ## Run the tests
 ```bash
 cd backend
@@ -71,6 +77,6 @@ docs/              DB design, AI Usage Log
 - [x] Day 2: mock test tracker API (CRUD + summary), React frontend (login, register, dashboard, chart), 28 tests
 - [x] Day 3: resume analyzer (PDF upload, AI review via Gemini/Claude, rule-based fallback), 49 tests
 - [x] Day 4: RAG interview coach (upload notes, chunking, vector/keyword search, cited answers), 91 tests
-- [ ] Day 5: n8n reminders
+- [x] Day 5: n8n reminder automation (preview + secured endpoints + importable workflow), login lock-out, error handling, 135 tests
 - [ ] Day 6: tests, Docker, deployment
 - [ ] Day 7: documentation, demo prep

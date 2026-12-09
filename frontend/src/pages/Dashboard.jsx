@@ -3,6 +3,7 @@ import { api } from "../api";
 import { useAuth } from "../AuthContext";
 import Header from "../components/Header";
 import ProgressChart from "../components/ProgressChart";
+import ReminderCard from "../components/ReminderCard";
 import SummaryCards from "../components/SummaryCards";
 import TestForm from "../components/TestForm";
 import TestList from "../components/TestList";
@@ -53,6 +54,7 @@ export default function Dashboard() {
       {error && <div className="error">{error}</div>}
       <SummaryCards summary={summary} />
       <ProgressChart tests={tests} />
+      <ReminderCard />
       <TestForm onSubmit={handleSubmit} editing={editing} onCancel={() => setEditing(null)} />
       <TestList tests={tests} onEdit={(t) => { setEditing(t); window.scrollTo({ top: 0, behavior: "smooth" }); }} onDelete={handleDelete} />
     </div>

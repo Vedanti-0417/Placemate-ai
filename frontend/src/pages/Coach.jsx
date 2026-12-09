@@ -45,11 +45,13 @@ export default function Coach() {
     setInput("");
     setBusy(true);
     setMessages((m) => [...m, { id: `tmp-${Date.now()}`, role: "user", content: message }]);
+    const started = performance.now();
     try {
       const res = await api.chat(message);
+      const timing = { total: performance.now() - started, search: res.retrieval_ms, ai: res.llm_ms };
       setMessages((m) => [
         ...m,
-        { id: `bot-${Date.now()}`, role: "assistant", content: res.answer, sources: res.sources, notice: res.notice },
+        { id: `bot-${Date.now()}`, role: "assistant", content: res.answer, sources: res.sources, notice: res.notice, timing },
       ]);
     } catch (err) {
       if (err.status === 401) logout();

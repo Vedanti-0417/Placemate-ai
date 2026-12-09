@@ -14,11 +14,19 @@ async function request(path, { method = "GET", body } = {}) {
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  const res = await fetch(`${BASE_URL}${path}`, {
-    method,
-    headers,
-    body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
-  });
+  let res;
+  try {
+    res = await fetch(`${BASE_URL}${path}`, {
+      method,
+      headers,
+      body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
+    });
+  } catch {
+    // fetch only throws when the server cannot be reached at all
+    const err = new Error("Cannot reach the server. Check that the backend is running and try again.");
+    err.status = 0;
+    throw err;
+  }
 
   if (res.status === 204) return null;
 
@@ -53,6 +61,9 @@ export const api = {
   listResumes: () => request("/api/resumes"),
   getResume: (id) => request(`/api/resumes/${id}`),
   deleteResume: (id) => request(`/api/resumes/${id}`, { method: "DELETE" }),
+  getReminder: () => request("/api/reminders"),
+  saveReminder: (payload) => request("/api/reminders", { method: "PUT", body: payload }),
+  previewReminder: () => request("/api/reminders/preview"),
   uploadDocument: (file, title) => {
     const form = new FormData();
     form.append("file", file);

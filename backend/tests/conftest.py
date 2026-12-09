@@ -8,6 +8,7 @@ from sqlalchemy.pool import StaticPool
 from app.config import settings
 from app.database import Base, get_db
 from app.main import app
+from app.services.throttle import login_throttle
 
 
 @pytest.fixture(autouse=True)
@@ -17,6 +18,13 @@ def no_real_ai_calls(monkeypatch):
     monkeypatch.setattr(settings, "gemini_api_key", "")
     monkeypatch.setattr(settings, "anthropic_api_key", "")
     monkeypatch.setattr(settings, "embedding_provider", "none")
+
+
+@pytest.fixture(autouse=True)
+def reset_login_throttle():
+    login_throttle.clear()
+    yield
+    login_throttle.clear()
 
 
 @pytest.fixture()

@@ -268,3 +268,12 @@ def test_daily_chat_limit(client, auth_headers, monkeypatch):
     assert _chat(client, auth_headers, "one").status_code == 200
     assert _chat(client, auth_headers, "two").status_code == 200
     assert _chat(client, auth_headers, "three").status_code == 429
+
+
+def test_chat_response_reports_timings(client, auth_headers, monkeypatch):
+    _upload(client, auth_headers)
+    _enable_ai(monkeypatch, lambda s, u: "Normalization reduces redundancy [1].")
+    body = _chat(client, auth_headers, "What is normalization?").json()
+    assert body["retrieval_ms"] >= 0
+    assert body["llm_ms"] >= 0
+    assert set(body) >= {"retrieval_ms", "llm_ms"}

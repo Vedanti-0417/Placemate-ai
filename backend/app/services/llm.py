@@ -18,8 +18,9 @@ def is_configured() -> bool:
     return False
 
 
-def _post_with_retry(url: str, headers: dict, payload: dict, attempts: int = 3) -> dict:
+def _post_with_retry(url: str, headers: dict, payload: dict, attempts: int | None = None) -> dict:
     """Retry on rate-limit (429) and temporary overload (5xx) with exponential backoff."""
+    attempts = attempts or settings.llm_max_attempts
     last = "unknown error"
     for attempt in range(attempts):
         try:
@@ -48,7 +49,17 @@ def _gemini(system: str, user: str, json_mode: bool) -> str:
     }
     if json_mode:
         payload["generationConfig"]["responseMimeType"] = "application/json"
-    data = _post_with_retry(url, headers, payload)
+    if settings.gemini_thinking_level:
+        payload["generationConfig"]["thinkingConfig"] = {"thinkingLevel": settings.gemini_thinking_level}
+    try:
+        data = _post_with_retry(url, headers, payload)
+    except LLMError as exc:
+        # Older models reject thinkingLevel with HTTP 400: retry once without it
+        if "HTTP 400" in str(exc) and "thinkingConfig" in payload["generationConfig"]:
+            del payload["generationConfig"]["thinkingConfig"]
+            data = _post_with_retry(url, headers, payload)
+        else:
+            raise
     try:
         parts = data["candidates"][0]["content"]["parts"]
         return "".join(p.get("text", "") for p in parts)

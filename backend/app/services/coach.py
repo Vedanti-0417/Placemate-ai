@@ -1,5 +1,6 @@
 """The interview coach: retrieve notes -> build a safe prompt -> ask the LLM -> fall back gracefully."""
 import logging
+import time
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -77,19 +78,32 @@ def _sources(hits: list[retrieval.Hit]) -> list[schemas.Source]:
     ]
 
 
+def _ms(since: float) -> int:
+    return int((time.perf_counter() - since) * 1000)
+
+
 def answer(db: Session, user: models.User, message: str) -> schemas.ChatResponse:
+    t0 = time.perf_counter()
     history = _recent_history(db, user.id)
     hits, method = retrieval.retrieve(db, user.id, _retrieval_query(message, history), settings.retrieval_top_k)
     sources = _sources(hits)
+    retrieval_ms = _ms(t0)
+    llm_ms = 0
 
     if llm.is_configured():
+        t1 = time.perf_counter()
         try:
             text = llm.generate_text(SYSTEM_PROMPT, _build_prompt(message, hits, history)).strip()
+            llm_ms = _ms(t1)
             if text:
-                return schemas.ChatResponse(answer=text, sources=sources, mode="ai")
+                log.info("coach: retrieval=%dms (%s) llm=%dms", retrieval_ms, method, llm_ms)
+                return schemas.ChatResponse(
+                    answer=text, sources=sources, mode="ai", retrieval_ms=retrieval_ms, llm_ms=llm_ms
+                )
             raise llm.LLMError("empty answer")
         except llm.LLMError as exc:
-            log.warning("Coach AI call failed (%s); using extractive fallback", exc)
+            llm_ms = _ms(t1)
+            log.warning("Coach AI call failed after %dms (%s); using extractive fallback", llm_ms, exc)
             notice = "AI service was unavailable, so the most relevant passages from your notes are shown."
     else:
         notice = "AI is not configured, so the most relevant passages from your notes are shown."
@@ -101,7 +115,9 @@ def answer(db: Session, user: models.User, message: str) -> schemas.ChatResponse
             if has_docs
             else "Upload some study notes first (PDF, TXT or MD), then ask me questions about them."
         )
-        return schemas.ChatResponse(answer=msg, sources=[], mode="no_context", notice=None)
+        return schemas.ChatResponse(
+            answer=msg, sources=[], mode="no_context", notice=None, retrieval_ms=retrieval_ms, llm_ms=llm_ms
+        )
 
     passages = "\n\n".join(f"[{s.ref}] {s.snippet}..." for s in sources)
     return schemas.ChatResponse(
@@ -109,4 +125,6 @@ def answer(db: Session, user: models.User, message: str) -> schemas.ChatResponse
         sources=sources,
         mode="extractive",
         notice=notice,
+        retrieval_ms=retrieval_ms,
+        llm_ms=llm_ms,
     )

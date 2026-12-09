@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from .. import models, schemas
 from ..database import get_db
 from ..deps import get_current_user
+from ..services import stats
 
 router = APIRouter(prefix="/api/mock-tests", tags=["mock-tests"])
 
@@ -54,28 +55,7 @@ def summary(db: Session = Depends(get_db), user: models.User = Depends(get_curre
         .order_by(models.MockTest.taken_on, models.MockTest.id)
     ).all()
 
-    if not tests:
-        return schemas.MockTestSummary(
-            total_tests=0, average_percentage=0, best_percentage=0,
-            latest_percentage=None, trend="not_enough_data",
-        )
-
-    pcts = [t.score / t.max_score * 100 for t in tests]
-    trend = "not_enough_data"
-    if len(pcts) >= 4:
-        half = len(pcts) // 2
-        older = sum(pcts[:half]) / half
-        recent = sum(pcts[half:]) / (len(pcts) - half)
-        diff = recent - older
-        trend = "improving" if diff > 2 else "declining" if diff < -2 else "steady"
-
-    return schemas.MockTestSummary(
-        total_tests=len(tests),
-        average_percentage=round(sum(pcts) / len(pcts), 1),
-        best_percentage=round(max(pcts), 1),
-        latest_percentage=round(pcts[-1], 1),
-        trend=trend,
-    )
+    return stats.summarize(tests)
 
 
 @router.get("/{test_id}", response_model=schemas.MockTestOut)
