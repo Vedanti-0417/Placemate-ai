@@ -115,3 +115,14 @@ render.yaml         Render deployment blueprint
 - [x] Day 5: n8n reminder automation (preview + secured endpoints + importable workflow), login lock-out, error handling, 135 tests
 - [x] Day 6: Docker + compose, CI (lint, SQLite + PostgreSQL tests, image build), Render blueprint, production safety checks, 147 tests, 94% coverage
 - [ ] Day 7: documentation, demo prep
+
+
+## Screenshots
+
+![PlaceMate AI Screenshot 1](<Screenshot (425).png>)
+
+![PlaceMate AI Screenshot 2](<Screenshot (426).png>)
+
+![PlaceMate AI Screenshot 3](<Screenshot (427).png>)
+
+![PlaceMate AI Screenshot 4](<Screenshot (428).png>)
