@@ -3,6 +3,10 @@
 AI-powered placement preparation platform: resume analyzer, RAG interview coach,
 mock-test tracker and automated reminders.
 
+## Live Demo
+
+🌐 [Open PlaceMate AI](https://placemate-web-202o.onrender.com)
+
 > JD CAP Winter School 2026 - Annexure A, Activity 1 (Full-Stack with AI integration)
 
 ## Problem statement
