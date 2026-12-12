@@ -54,16 +54,34 @@ def test_lock_expires_after_the_window(client, registered_user, monkeypatch):
 
 
 # ---------------- global error handler ----------------
-def test_unexpected_errors_return_generic_json_without_internals():
-    @app.get("/api/_boom_for_test")
-    def boom():
-        raise RuntimeError("secret database password is hunter2")
+@app.get("/api/_boom_for_test", include_in_schema=False)
+def _boom():
+    raise RuntimeError("secret database password is hunter2")
 
+
+def test_unexpected_errors_return_generic_json_without_internals():
     with TestClient(app, raise_server_exceptions=False) as c:
         res = c.get("/api/_boom_for_test")
     assert res.status_code == 500
-    assert res.json() == {"detail": "Something went wrong on our side. Please try again."}
+    body = res.json()
+    assert body["detail"] == "Something went wrong on our side. Please try again."
     assert "hunter2" not in res.text
+
+
+def test_server_errors_carry_a_request_id_for_log_lookup():
+    with TestClient(app, raise_server_exceptions=False) as c:
+        res = c.get("/api/_boom_for_test")
+    assert res.json()["request_id"] == res.headers["X-Request-ID"]
+    assert len(res.json()["request_id"]) == 8
+
+
+def test_server_errors_still_carry_cors_headers():
+    """Regression: without CORS headers the browser hides a 500 as 'cannot reach the server'."""
+    with TestClient(app, raise_server_exceptions=False) as c:
+        res = c.get("/api/_boom_for_test", headers={"Origin": "http://localhost:5173"})
+    assert res.status_code == 500
+    assert res.headers.get("access-control-allow-origin") == "http://localhost:5173"
+    assert "x-request-id" in res.headers.get("access-control-expose-headers", "").lower()
 
 
 def test_responses_carry_a_timing_header(client):

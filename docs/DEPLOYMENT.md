@@ -11,7 +11,7 @@ Two ways to run PlaceMate AI beyond `uvicorn` + `npm run dev`:
 
 | Piece | Status |
 |---|---|
-| All tests on PostgreSQL 16 (not only SQLite) | Verified (147 passed, 94% coverage) |
+| All tests on PostgreSQL 16 (not only SQLite) | Verified (162 passed, 94% coverage) |
 | Backend with **runtime-only** packages, `ENVIRONMENT=production`, Render-style `postgres://` URL | Verified (register, login, CORS, rows saved in Postgres) |
 | Frontend build in all 3 modes (same-site, remote API, dev) | Verified |
 | nginx config: SPA routing, API proxy, 5 MB upload limit, headers | Verified with a real nginx |
@@ -93,6 +93,25 @@ See "Using the deployed backend" in `docs/N8N_SETUP.md`. The `N8N_API_KEY` is ge
 - Rate limits and the login lock are kept in server memory: they reset on restart and are per instance.
 - One backend instance only. Several instances would need shared storage (e.g. Redis) for those limits.
 - Vector search compares embeddings in Python; fine for thousands of chunks, not millions.
+
+## "The backend is not running" on the live site: what it really means
+
+The website shows this message whenever the browser gets **no usable response** at all. Four different things cause it:
+
+| Cause | How to tell | Fix |
+|---|---|---|
+| **Free API was asleep** (most common for a friend opening the link cold) | `https://YOUR-API.onrender.com/api/health` loads after about a minute | The site now waits and shows a yellow "Waking up the server" banner. Open the link a few minutes before a demo |
+| **Wrong `CORS_ORIGINS`** | Browser console (F12 -> Console) says "blocked by CORS policy" | Set it to your website address EXACTLY, e.g. `https://placemate-web-202o.onrender.com` (https, no trailing slash, the random letters included), then redeploy the API |
+| **Wrong `VITE_API_URL`** | F12 -> Network tab: requests go to the wrong address | Set it to your API address, then **redeploy the website** (it is baked in at build time) |
+| **A server crash (HTTP 500)** | The error message ends with `(ref a1b2c3d4)` | Render -> your API service -> **Logs**, search for that ref. The real error is printed next to it |
+
+Older versions of this app hid every crash behind the "cannot reach the server" message (500 responses carried no CORS headers, so the browser reported a network failure). That is fixed and covered by a test; crashes now show a clean message with a reference code.
+
+**Optional: keep the API awake.** A free uptime monitor that opens `https://YOUR-API.onrender.com/api/health` every 5 minutes stops the sleep. Render gives each account a monthly allowance of free instance hours, and one always-on service fits inside it; check Render's pricing page for the current numbers.
+
+**AI answers need a key.** With `LLM_PROVIDER=none` (the blueprint default) the Coach returns matching passages from your notes instead of written answers, and the resume review uses the built-in checklist. For AI responses set `LLM_PROVIDER=gemini` and `GEMINI_API_KEY` on the API service.
+
+**Old database, new code.** If you deployed an earlier version, the live database may lack newer columns. The app now adds missing columns at startup (see `app/schema_sync.py`) and logs `Schema sync: added missing column ...`.
 
 ## Troubleshooting
 

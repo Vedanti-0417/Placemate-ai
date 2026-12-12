@@ -75,6 +75,8 @@ Deploying to the internet: see `docs/DEPLOYMENT.md` and `render.yaml`.
 cd backend
 pytest -v                          # fast, in-memory SQLite
 pytest --cov=app                   # with coverage (about 94%)
+
+cd ../frontend && npm test         # frontend unit tests (Node's built-in runner)
 ruff check .                       # lint
 
 # same tests on a real PostgreSQL server:
@@ -113,7 +115,7 @@ render.yaml         Render deployment blueprint
 - [x] Day 3: resume analyzer (PDF upload, AI review via Gemini/Claude, rule-based fallback), 49 tests
 - [x] Day 4: RAG interview coach (upload notes, chunking, vector/keyword search, cited answers), 91 tests
 - [x] Day 5: n8n reminder automation (preview + secured endpoints + importable workflow), login lock-out, error handling, 135 tests
-- [x] Day 6: Docker + compose, CI (lint, SQLite + PostgreSQL tests, image build), Render blueprint, production safety checks, 147 tests, 94% coverage
+- [x] Day 6: Docker + compose, CI (lint, SQLite + PostgreSQL tests, image build), Render blueprint, production safety checks, 162 backend tests (94% coverage) + 9 frontend tests
 - [ ] Day 7: documentation, demo prep
 
 

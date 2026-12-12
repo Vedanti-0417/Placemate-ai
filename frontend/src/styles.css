@@ -110,3 +110,7 @@ input[type="file"] { padding: 7px; }
 .ok { color: #16a34a; font-size: 0.9rem; margin: 8px 0 0; }
 .preview { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; margin-top: 12px; }
 .preview pre { white-space: pre-wrap; font-family: inherit; font-size: 0.88rem; margin: 8px 0 0; }
+
+/* ---- server wake-up banner ---- */
+.server-banner { position: sticky; top: 0; z-index: 50; background: #fef3c7; color: #92400e; text-align: center; padding: 10px 14px; font-size: 0.9rem; font-weight: 600; border-bottom: 1px solid #fcd34d; }
+.server-banner.down { background: #fee2e2; color: #991b1b; border-bottom-color: #fca5a5; }

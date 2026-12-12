@@ -109,12 +109,13 @@ def answer(db: Session, user: models.User, message: str) -> schemas.ChatResponse
         notice = "AI is not configured, so the most relevant passages from your notes are shown."
 
     if not hits:
-        has_docs = retrieval.has_chunks(db, user.id)
-        msg = (
-            "I couldn't find anything related in your notes. Try different keywords."
-            if has_docs
-            else "Upload some study notes first (PDF, TXT or MD), then ask me questions about them."
-        )
+        if retrieval.has_chunks(db, user.id):
+            terms = retrieval.top_terms(db, user.id)
+            msg = "I couldn't find anything related in your notes. Try different keywords."
+            if terms:
+                msg += f" Topics that appear in your notes include: {', '.join(terms)}."
+        else:
+            msg = "Upload some study notes first (PDF, TXT or MD), then ask me questions about them."
         return schemas.ChatResponse(
             answer=msg, sources=[], mode="no_context", notice=None, retrieval_ms=retrieval_ms, llm_ms=llm_ms
         )

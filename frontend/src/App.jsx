@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./AuthContext";
+import ServerBanner from "./components/ServerBanner";
 import Coach from "./pages/Coach";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
@@ -22,6 +23,8 @@ function PublicOnly({ children }) {
 
 export default function App() {
   return (
+    <>
+    <ServerBanner />
     <Routes>
       <Route path="/" element={<Protected><Dashboard /></Protected>} />
       <Route path="/coach" element={<Protected><Coach /></Protected>} />
@@ -30,5 +33,6 @@ export default function App() {
       <Route path="/register" element={<PublicOnly><Register /></PublicOnly>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </>
   );
 }

@@ -93,5 +93,21 @@ def retrieve(db: Session, user_id: int, query: str, k: int) -> tuple[list[Hit], 
     return [Hit(c.id, c.document_id, t, c.text, round(s, 4)) for s, c, t in scored[:k]], "keyword"
 
 
+def top_terms(db: Session, user_id: int, n: int = 8) -> list[str]:
+    """The most frequent topic words in the user's notes.
+    Used to tell the student what they can ask about when a question matches nothing."""
+    rows = db.scalars(
+        select(models.DocumentChunk.text).where(models.DocumentChunk.user_id == user_id).limit(400)
+    ).all()
+    counts: Counter = Counter()
+    for text in rows:
+        # the tokenizer keeps dots (so "node.js" works), so trim them for display: "database." -> "database"
+        words = (t.strip(".") for t in tokenize(text))
+        counts.update(w for w in words if len(w) >= 5 and not w.isdigit())
+    # most frequent first; ties broken alphabetically so the answer is the same on every run
+    ranked = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+    return [term for term, _ in ranked[:n]]
+
+
 def has_chunks(db: Session, user_id: int) -> bool:
     return bool(db.scalar(select(func.count()).select_from(models.DocumentChunk).where(models.DocumentChunk.user_id == user_id)))

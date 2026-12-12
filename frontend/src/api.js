@@ -3,11 +3,25 @@
 const BASE_URL = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000";
 const TOKEN_KEY = "placemate_token";
 
+import { createWaker } from "./serverWake";
+
+// Waits patiently for a sleeping free-tier backend instead of failing straight away
+const waker = createWaker({ baseUrl: BASE_URL });
+export const serverStatus = {
+  subscribe: waker.subscribe,
+  get: waker.getStatus,
+  wake: waker.ensureAwake,
+};
+
+const DEFAULT_TIMEOUT_MS = 60_000;
+const SLOW_TIMEOUT_MS = 150_000; // AI answers and uploads can legitimately take a while
+
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
 export const setToken = (t) => localStorage.setItem(TOKEN_KEY, t);
 export const clearToken = () => localStorage.removeItem(TOKEN_KEY);
 
-async function request(path, { method = "GET", body } = {}) {
+async function request(path, { method = "GET", body, timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
+  await waker.ensureAwake(); // if the server was asleep we wait here, and the banner explains why
   const headers = {};
   const isForm = body instanceof FormData;
   // For FormData the browser sets Content-Type (with boundary) automatically
@@ -15,28 +29,42 @@ async function request(path, { method = "GET", body } = {}) {
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
 
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   let res;
   try {
     res = await fetch(`${BASE_URL}${path}`, {
       method,
       headers,
       body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
+      signal: controller.signal,
     });
-  } catch {
-    // fetch only throws when the server cannot be reached at all
-    const err = new Error("Cannot reach the server. Check that the backend is running and try again.");
+  } catch (e) {
+    // fetch only throws when no usable response arrived at all
+    waker.invalidate(); // check the server again before the next request
+    const timedOut = e?.name === "AbortError";
+    const err = new Error(
+      timedOut
+        ? "This is taking too long. The server may be busy or restarting; please try again in a minute."
+        : "Could not reach the server. It may be restarting, so please wait a minute and try again."
+    );
     err.status = 0;
     throw err;
+  } finally {
+    clearTimeout(timer);
   }
 
+  if (res.status < 500) waker.markOk();
   if (res.status === 204) return null;
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     // FastAPI returns detail as a string, or a list for validation errors
-    const detail = Array.isArray(data.detail)
+    let detail = Array.isArray(data.detail)
       ? data.detail.map((d) => d.msg).join(", ")
       : data.detail || "Something went wrong";
+    // A reference the owner can search for in the server logs
+    if (res.status >= 500 && data.request_id) detail += ` (ref ${data.request_id})`;
     const err = new Error(detail);
     err.status = res.status;
     throw err;
@@ -57,7 +85,7 @@ export const api = {
     const form = new FormData();
     form.append("file", file);
     if (targetRole) form.append("target_role", targetRole);
-    return request("/api/resumes/analyze", { method: "POST", body: form });
+    return request("/api/resumes/analyze", { method: "POST", body: form, timeoutMs: SLOW_TIMEOUT_MS });
   },
   listResumes: () => request("/api/resumes"),
   getResume: (id) => request(`/api/resumes/${id}`),
@@ -69,11 +97,11 @@ export const api = {
     const form = new FormData();
     form.append("file", file);
     if (title) form.append("title", title);
-    return request("/api/documents", { method: "POST", body: form });
+    return request("/api/documents", { method: "POST", body: form, timeoutMs: SLOW_TIMEOUT_MS });
   },
   listDocuments: () => request("/api/documents"),
   deleteDocument: (id) => request(`/api/documents/${id}`, { method: "DELETE" }),
-  chat: (message) => request("/api/chat", { method: "POST", body: { message } }),
+  chat: (message) => request("/api/chat", { method: "POST", body: { message }, timeoutMs: SLOW_TIMEOUT_MS }),
   chatHistory: () => request("/api/chat/history"),
   clearChat: () => request("/api/chat/history", { method: "DELETE" }),
 };
