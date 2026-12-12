@@ -158,7 +158,7 @@ def test_ai_answer_uses_context_and_safe_prompt(client, auth_headers, monkeypatc
     assert body["answer"] == "Normalization reduces redundancy [1]."
     assert body["sources"][0]["ref"] == 1
     assert "UNTRUSTED" in captured["system"]
-    assert "<context>" in captured["user"] and "</context>" in captured["user"]
+    assert "<notes>" in captured["user"] and "</notes>" in captured["user"]
     assert "[1]" in captured["user"]
 
 

@@ -11,7 +11,7 @@ Two ways to run PlaceMate AI beyond `uvicorn` + `npm run dev`:
 
 | Piece | Status |
 |---|---|
-| All tests on PostgreSQL 16 (not only SQLite) | Verified (162 passed, 94% coverage) |
+| All tests on PostgreSQL 16 (not only SQLite) | Verified (188 passed, 93% coverage) |
 | Backend with **runtime-only** packages, `ENVIRONMENT=production`, Render-style `postgres://` URL | Verified (register, login, CORS, rows saved in Postgres) |
 | Frontend build in all 3 modes (same-site, remote API, dev) | Verified |
 | nginx config: SPA routing, API proxy, 5 MB upload limit, headers | Verified with a real nginx |
@@ -109,7 +109,14 @@ Older versions of this app hid every crash behind the "cannot reach the server" 
 
 **Optional: keep the API awake.** A free uptime monitor that opens `https://YOUR-API.onrender.com/api/health` every 5 minutes stops the sleep. Render gives each account a monthly allowance of free instance hours, and one always-on service fits inside it; check Render's pricing page for the current numbers.
 
-**AI answers need a key.** With `LLM_PROVIDER=none` (the blueprint default) the Coach returns matching passages from your notes instead of written answers, and the resume review uses the built-in checklist. For AI responses set `LLM_PROVIDER=gemini` and `GEMINI_API_KEY` on the API service.
+**AI answers need a key.** With `LLM_PROVIDER=none` (the blueprint default) the Coach can only return matching passages from your notes, and the resume review uses the built-in checklist. For ChatGPT-style written answers set `LLM_PROVIDER=gemini` and `GEMINI_API_KEY` on the API service.
+
+**How the Coach answers (with an AI key on).**
+- It replies in the language the student writes in (Hindi, Marathi, Arabic, Chinese, Spanish, Hinglish...), formatted as Markdown: headings, lists, tables, code blocks with a Copy button.
+- Notes totalling up to `CONTEXT_STUFFING_CHARS` (default 15000 characters) are given to the AI **in full**, so nothing can be missed and a Hindi question about English notes still works. Bigger note sets go through search first.
+- If the notes do not cover the question it still answers from general knowledge, and the answer is labelled "AI general knowledge (not from your notes)". Answers that use the notes show "From your notes + AI" and list only the notes actually cited.
+- For **big** note sets in a different language from the question, keyword search cannot bridge the languages. Turn on meaning-based search: `EMBEDDING_PROVIDER=gemini`, then re-upload the notes.
+- To trade speed for deeper reasoning, raise `GEMINI_THINKING_LEVEL` (default `low`).
 
 **Old database, new code.** If you deployed an earlier version, the live database may lack newer columns. The app now adds missing columns at startup (see `app/schema_sync.py`) and logs `Schema sync: added missing column ...`.
 

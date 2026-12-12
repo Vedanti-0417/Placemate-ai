@@ -150,6 +150,7 @@ class ChatResponse(BaseModel):
     sources: list[Source]
     mode: Literal["ai", "extractive", "no_context"]
     notice: Optional[str] = None
+    grounded: bool = False  # True when the answer cites the student's own notes
     retrieval_ms: int = 0  # time spent searching your notes
     llm_ms: int = 0  # time spent waiting for the AI service
 

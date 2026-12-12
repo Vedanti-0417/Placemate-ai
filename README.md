@@ -3,10 +3,6 @@
 AI-powered placement preparation platform: resume analyzer, RAG interview coach,
 mock-test tracker and automated reminders.
 
-## Live Demo
-
-🌐 [Open PlaceMate AI](https://placemate-web-202o.onrender.com)
-
 > JD CAP Winter School 2026 - Annexure A, Activity 1 (Full-Stack with AI integration)
 
 ## Problem statement
@@ -74,7 +70,7 @@ Deploying to the internet: see `docs/DEPLOYMENT.md` and `render.yaml`.
 ```bash
 cd backend
 pytest -v                          # fast, in-memory SQLite
-pytest --cov=app                   # with coverage (about 94%)
+pytest --cov=app                   # with coverage (about 93%)
 
 cd ../frontend && npm test         # frontend unit tests (Node's built-in runner)
 ruff check .                       # lint
@@ -115,16 +111,5 @@ render.yaml         Render deployment blueprint
 - [x] Day 3: resume analyzer (PDF upload, AI review via Gemini/Claude, rule-based fallback), 49 tests
 - [x] Day 4: RAG interview coach (upload notes, chunking, vector/keyword search, cited answers), 91 tests
 - [x] Day 5: n8n reminder automation (preview + secured endpoints + importable workflow), login lock-out, error handling, 135 tests
-- [x] Day 6: Docker + compose, CI (lint, SQLite + PostgreSQL tests, image build), Render blueprint, production safety checks, 162 backend tests (94% coverage) + 9 frontend tests
+- [x] Day 6: Docker + compose, CI (lint, SQLite + PostgreSQL tests, image build), Render blueprint, production safety checks, 188 backend tests (93% coverage) + 17 frontend tests
 - [ ] Day 7: documentation, demo prep
-
-
-## Screenshots
-
-![PlaceMate AI Screenshot 1](<Screenshot (425).png>)
-
-![PlaceMate AI Screenshot 2](<Screenshot (426).png>)
-
-![PlaceMate AI Screenshot 3](<Screenshot (427).png>)
-
-![PlaceMate AI Screenshot 4](<Screenshot (428).png>)

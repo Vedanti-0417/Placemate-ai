@@ -1,10 +1,13 @@
 """Split a document into overlapping chunks so each piece fits an embedding / prompt."""
 import re
 
+# Sentence endings: . ! ?  Hindi/Marathi danda  Arabic ?  (followed by a space)  and  Chinese/Japanese 。！？ (no space used)
+SENTENCE_END = r"(?<=[.!?\u0964\u0965\u061f])\s+|(?<=[\u3002\uff01\uff1f])\s*"
+
 
 def _split_long(piece: str, size: int) -> list[str]:
     """Break one oversized paragraph on sentence ends, then on words, never mid-word."""
-    sentences = re.split(r"(?<=[.!?])\s+", piece)
+    sentences = re.split(SENTENCE_END, piece)
     out, cur = [], ""
     for sent in sentences:
         while len(sent) > size:  # a single huge sentence: cut at the last space before `size`

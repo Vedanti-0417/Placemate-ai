@@ -5,11 +5,12 @@ import ChatMessage from "../components/ChatMessage";
 import DocumentPanel from "../components/DocumentPanel";
 import Header from "../components/Header";
 
-// Topic-style questions work best: the search matches words from your notes
+// The coach answers in whatever language the question is written in
 const STARTERS = [
-  "What is normalization in DBMS?",
   "Explain deadlock and how to prevent it",
-  "Difference between a process and a thread",
+  "डेडलॉक क्या है और इसे कैसे रोकें?",
+  "नॉर्मलायझेशन म्हणजे काय? उदाहरणासह सांगा",
+  "Process vs thread: give me an interview-ready answer",
 ];
 
 export default function Coach() {
@@ -51,7 +52,7 @@ export default function Coach() {
       const timing = { total: performance.now() - started, search: res.retrieval_ms, ai: res.llm_ms };
       setMessages((m) => [
         ...m,
-        { id: `bot-${Date.now()}`, role: "assistant", content: res.answer, sources: res.sources, notice: res.notice, timing },
+        { id: `bot-${Date.now()}`, role: "assistant", content: res.answer, sources: res.sources, notice: res.notice, mode: res.mode, timing },
       ]);
     } catch (err) {
       if (err.status === 401) logout();
@@ -84,8 +85,8 @@ export default function Coach() {
               <div className="empty">
                 <p className="muted">
                   {documents.length === 0
-                    ? "Upload your notes on the left, then ask a question."
-                    : "Ask about a topic from your notes, e.g. one of these (answers depend on what you uploaded):"}
+                    ? "Upload your notes on the left for answers based on them, or just ask any question."
+                    : "Ask anything, in any language. Answers use your notes when they are relevant. Try one:"}
                 </p>
                 <div className="chips">
                   {STARTERS.map((s) => (
@@ -95,13 +96,13 @@ export default function Coach() {
               </div>
             )}
             {messages.map((m) => <ChatMessage key={m.id} message={m} />)}
-            {busy && <div className="msg bot"><div className="bubble typing">Thinking...</div></div>}
+            {busy && <div className="msg bot"><div className="bubble typing">Thinking<span className="dots" /></div></div>}
             <div ref={bottomRef} />
           </div>
 
           {error && <div className="error">{error}</div>}
           <form className="chat-input" onSubmit={(e) => { e.preventDefault(); send(input); }}>
-            <input value={input} onChange={(e) => setInput(e.target.value)} maxLength={2000} placeholder="Ask a question..." />
+            <input value={input} onChange={(e) => setInput(e.target.value)} maxLength={2000} placeholder="Ask in any language..." dir="auto" lang="" />
             <button disabled={busy || !input.trim()}>Send</button>
           </form>
         </div>

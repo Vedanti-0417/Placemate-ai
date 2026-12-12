@@ -18,6 +18,18 @@ STOPWORDS = set(
     "a an the and or but if of to in on at by for with about as is are was were be been being it its this that "
     "these those i you he she we they my your our their me what which who how why when where do does did can "
     "could should would will from into than then so not no yes tell explain please give".split()
+) | set(
+    # Hindi
+    "है हैं का की के में से को और पर यह वह क्या कैसे एक तो भी कि जो था थे हो होता होती कर करते करना लिए साथ "
+    # Marathi
+    "आहे आणि काय म्हणजे चा ची चे च्या मध्ये ला ने हे ते ती या कसे का व "
+    # Spanish / French / German (very common words)
+    "de la que el en y los se del las un por con una su para es qué cómo le les des et est ce der die das und ist "
+    # Arabic
+    "في من على ما هو هي أن إلى عن مع هذا هذه ذلك "
+    # Russian
+    "и в во не что он на я с со как а то все она так его но да ты к у же вы за бы по только ее мне было вот от меня "
+    "такое это для из о об или при".split()
 )
 
 
@@ -30,8 +42,49 @@ class Hit:
     score: float
 
 
+# A word = a run of characters that are not spaces or punctuation. This works for every script:
+# Latin, Devanagari (Hindi/Marathi), Tamil, Arabic, Cyrillic... The old pattern accepted only a-z,
+# so questions in any other language produced ZERO search words.
+# Kept on purpose: "." inside a word (node.js) and "+" "#" (c++, c#). Treated as separators: _ and -.
+_SEPARATORS = (
+    r"\s,;:!?()\[\]{}\"'<>/\\|=*^~`@$%&_\-"
+    "\u2014\u2013\u201c\u201d\u2018\u2019"  # em/en dash, curly quotes
+    "\u0964\u0965"  # Devanagari danda
+    "\u060c\u061b\u061f"  # Arabic comma, semicolon, question mark
+    "\u3001\u3002\uff0c\uff01\uff1f\uff1a\uff1b\uff08\uff09\u300c\u300d"  # CJK punctuation
+    "\u00bf\u00a1"  # inverted ? and !
+)
+_WORD_RE = re.compile(f"[^{_SEPARATORS}]+")
+# Chinese, Japanese, Thai and Korean are written without spaces between words, so a whole sentence would
+# be ONE "word". Split those runs into overlapping character pairs (bigrams): a standard search trick.
+_NO_SPACE_SCRIPT = "\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\u0e00-\u0e7f"
+_SCRIPT_RUNS = re.compile(f"[{_NO_SPACE_SCRIPT}]+|[^{_NO_SPACE_SCRIPT}]+")
+_NO_SPACE_CHAR = re.compile(f"[{_NO_SPACE_SCRIPT}]")
+
+
+def _split_no_space_scripts(word: str) -> list[str]:
+    if not _NO_SPACE_CHAR.search(word):
+        return [word]
+    out: list[str] = []
+    for run in _SCRIPT_RUNS.findall(word):
+        if _NO_SPACE_CHAR.match(run):
+            out.extend([run] if len(run) == 1 else [run[i : i + 2] for i in range(len(run) - 1)])
+        else:
+            out.append(run)
+    return out
+
+
 def tokenize(text: str) -> list[str]:
-    return [t for t in re.findall(r"[a-z0-9+#.]+", text.lower()) if t not in STOPWORDS and len(t) > 1]
+    tokens: list[str] = []
+    for raw in _WORD_RE.findall(text.lower()):
+        word = raw.strip(".")  # "database." and "database" must match
+        for tok in _split_no_space_scripts(word):
+            if not tok or tok in STOPWORDS:
+                continue
+            if len(tok) == 1 and tok.isascii():  # drop stray single letters like "a" or "s"
+                continue
+            tokens.append(tok)
+    return tokens
 
 
 def cosine(a: list[float], b: list[float]) -> float:
@@ -103,7 +156,7 @@ def top_terms(db: Session, user_id: int, n: int = 8) -> list[str]:
     for text in rows:
         # the tokenizer keeps dots (so "node.js" works), so trim them for display: "database." -> "database"
         words = (t.strip(".") for t in tokenize(text))
-        counts.update(w for w in words if len(w) >= 5 and not w.isdigit())
+        counts.update(w for w in words if len(w) >= (5 if w.isascii() else 2) and not w.isdigit())
     # most frequent first; ties broken alphabetically so the answer is the same on every run
     ranked = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
     return [term for term, _ in ranked[:n]]

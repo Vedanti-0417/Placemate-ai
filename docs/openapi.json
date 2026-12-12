@@ -1119,6 +1119,11 @@
             ],
             "title": "Notice"
           },
+          "grounded": {
+            "type": "boolean",
+            "title": "Grounded",
+            "default": false
+          },
           "retrieval_ms": {
             "type": "integer",
             "title": "Retrieval Ms",

@@ -36,7 +36,10 @@ class Settings(BaseSettings):
     # --- RAG / chat limits ---
     chunk_size: int = 800  # characters per chunk
     chunk_overlap: int = 150
-    retrieval_top_k: int = 4
+    # If a student's notes total at most this many characters, the coach gives ALL of them to the AI
+    # (no search step to get wrong, works in any language). Larger notes use search.
+    context_stuffing_chars: int = 15000
+    retrieval_top_k: int = 6
     max_documents_per_user: int = 20
     max_chunks_per_document: int = 300
     max_chat_messages_per_day: int = 100
