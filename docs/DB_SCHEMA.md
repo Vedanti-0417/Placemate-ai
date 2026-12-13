@@ -1,6 +1,6 @@
 # Database Schema
 
-_Generated from the SQLAlchemy models on 2026-12-12 by `scripts/generate_docs.py`._
+_Generated from the SQLAlchemy models on 2026-12-13 by `scripts/generate_docs.py`._
 
 **7 tables.** SQLite for development, PostgreSQL in production (the whole test suite passes on both).
 
@@ -38,6 +38,8 @@ erDiagram
 | `content` | TEXT |  | no |  |
 | `sources` | TEXT |  | yes |  |
 | `mode` | VARCHAR(20) |  | yes |  |
+| `web_sources` | TEXT |  | yes |  |
+| `search_suggestions` | TEXT |  | yes |  |
 | `created_at` | DATETIME |  | no | indexed |
 
 ## `documents`

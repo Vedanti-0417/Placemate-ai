@@ -99,6 +99,8 @@ class ChatMessage(Base):
     content: Mapped[str] = mapped_column(Text)
     sources: Mapped[str | None] = mapped_column(Text, nullable=True)  # JSON list, assistant only
     mode: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    web_sources: Mapped[str | None] = mapped_column(Text, nullable=True)  # JSON list of web pages used
+    search_suggestions: Mapped[str | None] = mapped_column(Text, nullable=True)  # Google's required widget (HTML)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), index=True
     )

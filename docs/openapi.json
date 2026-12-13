@@ -634,6 +634,7 @@
           "chat"
         ],
         "summary": "Send Message",
+        "description": "Waits for the whole answer. The website uses /stream instead; this stays for simple clients.",
         "operationId": "send_message_api_chat_post",
         "requestBody": {
           "content": {
@@ -653,6 +654,51 @@
                 "schema": {
                   "$ref": "#/components/schemas/ChatResponse"
                 }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/chat/stream": {
+      "post": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Stream Message",
+        "description": "Same as POST /api/chat, but the answer is sent piece by piece (server-sent events):\n`status` (what the coach is doing), `delta` (a piece of the answer), then one `final` with everything.",
+        "operationId": "stream_message_api_chat_stream_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
               }
             }
           },
@@ -1056,6 +1102,24 @@
             ],
             "title": "Mode"
           },
+          "web_sources": {
+            "items": {
+              "$ref": "#/components/schemas/WebSource"
+            },
+            "type": "array",
+            "title": "Web Sources"
+          },
+          "search_suggestions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search Suggestions"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -1078,6 +1142,11 @@
             "maxLength": 2000,
             "minLength": 1,
             "title": "Message"
+          },
+          "web": {
+            "type": "boolean",
+            "title": "Web",
+            "default": true
           }
         },
         "type": "object",
@@ -1104,6 +1173,7 @@
             "enum": [
               "ai",
               "extractive",
+              "web",
               "no_context"
             ],
             "title": "Mode"
@@ -1118,6 +1188,31 @@
               }
             ],
             "title": "Notice"
+          },
+          "web_sources": {
+            "items": {
+              "$ref": "#/components/schemas/WebSource"
+            },
+            "type": "array",
+            "title": "Web Sources"
+          },
+          "web_queries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Web Queries"
+          },
+          "search_suggestions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search Suggestions"
           },
           "grounded": {
             "type": "boolean",
@@ -1138,7 +1233,6 @@
         "type": "object",
         "required": [
           "answer",
-          "sources",
           "mode"
         ],
         "title": "ChatResponse"
@@ -1876,6 +1970,39 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "WebSource": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "site": {
+            "type": "string",
+            "title": "Site",
+            "default": ""
+          },
+          "snippet": {
+            "type": "string",
+            "title": "Snippet",
+            "default": ""
+          },
+          "cited": {
+            "type": "boolean",
+            "title": "Cited",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "url"
+        ],
+        "title": "WebSource"
       }
     },
     "securitySchemes": {

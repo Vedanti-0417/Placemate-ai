@@ -1,8 +1,8 @@
 # API Reference
 
-_Generated from the code on 2026-12-12 by `scripts/generate_docs.py`. Do not edit by hand: re-run the script._
+_Generated from the code on 2026-12-13 by `scripts/generate_docs.py`. Do not edit by hand: re-run the script._
 
-**26 endpoints.** Interactive version while the backend runs: `http://127.0.0.1:8000/docs`.
+**27 endpoints.** Interactive version while the backend runs: `http://127.0.0.1:8000/docs`.
 
 ## Conventions
 - All bodies are JSON, except uploads which are `multipart/form-data`.
@@ -33,6 +33,7 @@ _Generated from the code on 2026-12-12 by `scripts/generate_docs.py`. Do not edi
 | POST | `/api/chat` | Bearer JWT (logged-in student) | Send Message |
 | GET | `/api/chat/history` | Bearer JWT (logged-in student) | History |
 | DELETE | `/api/chat/history` | Bearer JWT (logged-in student) | Clear History |
+| POST | `/api/chat/stream` | Bearer JWT (logged-in student) | Stream Message |
 | GET | `/api/documents` | Bearer JWT (logged-in student) | List Documents |
 | POST | `/api/documents` | Bearer JWT (logged-in student) | Upload Document |
 | DELETE | `/api/documents/{document_id}` | Bearer JWT (logged-in student) | Delete Document |
@@ -120,11 +121,14 @@ reminder is simply picked up again at the next run (at-least-once delivery).
 
 **Access:** Bearer JWT (logged-in student)
 
+Waits for the whole answer. The website uses /stream instead; this stays for simple clients.
+
 **Request body (JSON)**
 
 | Field | Type | Required | Rules |
 |---|---|---|---|
 | `message` | string | yes | min length 1; max length 2000 |
+| `web` | boolean | no |  |
 
 **Success response:** `200` ChatResponse
 
@@ -139,6 +143,22 @@ reminder is simply picked up again at the next run (at-least-once delivery).
 **Access:** Bearer JWT (logged-in student)
 
 **Success response:** `204`
+
+### POST `/api/chat/stream`
+
+**Access:** Bearer JWT (logged-in student)
+
+Same as POST /api/chat, but the answer is sent piece by piece (server-sent events):
+`status` (what the coach is doing), `delta` (a piece of the answer), then one `final` with everything.
+
+**Request body (JSON)**
+
+| Field | Type | Required | Rules |
+|---|---|---|---|
+| `message` | string | yes | min length 1; max length 2000 |
+| `web` | boolean | no |  |
+
+**Success response:** `200`
 
 
 ## documents

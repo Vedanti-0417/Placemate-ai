@@ -7,6 +7,23 @@ server {
     add_header X-Frame-Options "DENY" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 
+    # Streaming chat: the answer is sent word by word, so nginx must NOT hold the pieces back
+    location = /api/chat/stream {
+        resolver 127.0.0.11 valid=10s ipv6=off;
+        set $backend ${BACKEND_URL};
+        proxy_pass $backend;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 300s;
+        client_max_body_size 1m;
+    }
+
     # API calls are forwarded to the backend container (so the browser sees ONE site: no CORS needed)
     location /api/ {
         # Docker's DNS + a variable: nginx starts even if the backend is still booting

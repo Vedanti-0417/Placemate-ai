@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     llm_provider: str = "none"
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.8-flash"
+    gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta"  # change only for a proxy or tests
     anthropic_api_key: str = ""
     anthropic_model: str = "claude-haiku-5-5"
     llm_timeout_seconds: float = 30.0  # per request; worst case = timeout x attempts
@@ -36,6 +37,19 @@ class Settings(BaseSettings):
     # --- RAG / chat limits ---
     chunk_size: int = 800  # characters per chunk
     chunk_overlap: int = 150
+    # --- Web sources, used when the student's notes do not cover a question ---
+    # "open"   = Wikipedia + Stack Overflow (free, no key, works with any AI provider)
+    # "google" = Gemini's built-in Google Search (NOT available on the free Gemini tier; falls back to "open")
+    # "off"    = never search the web
+    web_search_provider: str = "open"
+    web_timeout_seconds: float = 4.0
+    web_max_results: int = 4
+    # Meaning-based search only: a best match below this similarity means "the notes do not cover it"
+    web_min_similarity: float = 0.55
+    # Wikimedia asks every client to identify itself. Put your own contact in WEB_USER_AGENT.
+    web_user_agent: str = "PlaceMateAI/1.0 (student project)"
+    llm_stream_idle_seconds: float = 45.0  # give up if the AI sends nothing for this long
+
     # If a student's notes total at most this many characters, the coach gives ALL of them to the AI
     # (no search step to get wrong, works in any language). Larger notes use search.
     context_stuffing_chars: int = 15000

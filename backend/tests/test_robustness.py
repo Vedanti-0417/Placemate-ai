@@ -62,8 +62,11 @@ def test_missing_nullable_columns_are_added(old_db):
         c.execute(text("CREATE TABLE chat_messages (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, "
                        "role VARCHAR(10) NOT NULL, content TEXT NOT NULL, created_at DATETIME)"))
     added = sync_missing_columns(old_db)
-    assert set(added) == {"chat_messages.sources", "chat_messages.mode"}
-    assert {"sources", "mode"} <= _columns(old_db, "chat_messages")
+    assert set(added) == {
+        "chat_messages.sources", "chat_messages.mode",
+        "chat_messages.web_sources", "chat_messages.search_suggestions",
+    }
+    assert {"sources", "mode", "web_sources", "search_suggestions"} <= _columns(old_db, "chat_messages")
 
 
 def test_schema_sync_is_idempotent(old_db):

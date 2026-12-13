@@ -128,6 +128,7 @@ class DocumentOut(BaseModel):
 
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=2000)
+    web: bool = True  # may the coach look at web sources when the notes do not cover the question?
 
     @model_validator(mode="after")
     def not_blank(self):
@@ -145,11 +146,23 @@ class Source(BaseModel):
     score: float
 
 
+class WebSource(BaseModel):
+    title: str
+    url: str
+    site: str = ""
+    snippet: str = ""
+    cited: bool = True  # False = looked at, but the answer did not point to it by number
+
+
 class ChatResponse(BaseModel):
     answer: str
-    sources: list[Source]
-    mode: Literal["ai", "extractive", "no_context"]
+    sources: list[Source] = Field(default_factory=list)
+    # ai = written by the AI | extractive = matching passages from notes | web = web excerpts (no AI) | no_context
+    mode: Literal["ai", "extractive", "web", "no_context"]
     notice: Optional[str] = None
+    web_sources: list[WebSource] = Field(default_factory=list)
+    web_queries: list[str] = Field(default_factory=list)
+    search_suggestions: Optional[str] = None  # Google Search Suggestions widget (HTML), when Google was used
     grounded: bool = False  # True when the answer cites the student's own notes
     retrieval_ms: int = 0  # time spent searching your notes
     llm_ms: int = 0  # time spent waiting for the AI service
@@ -161,6 +174,8 @@ class ChatMessageOut(BaseModel):
     content: str
     sources: list[Source] = Field(default_factory=list)
     mode: Optional[str] = None
+    web_sources: list[WebSource] = Field(default_factory=list)
+    search_suggestions: Optional[str] = None
     created_at: datetime
 
 

@@ -3,6 +3,7 @@
 const BASE_URL = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000";
 const TOKEN_KEY = "placemate_token";
 
+import { createSSEParser } from "./sse";
 import { createWaker } from "./serverWake";
 
 // Waits patiently for a sleeping free-tier backend instead of failing straight away
@@ -72,6 +73,76 @@ async function request(path, { method = "GET", body, timeoutMs = DEFAULT_TIMEOUT
   return data;
 }
 
+// Streaming chat: the answer arrives piece by piece. onEvent(name, data) is called for each server event
+// ("status", "delta", "final", "error"). Resolves with the final response.
+async function chatStream(message, { web = true, onEvent = () => {} } = {}) {
+  await waker.ensureAwake();
+  const headers = { "Content-Type": "application/json" };
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const controller = new AbortController();
+  let idle;
+  const resetIdle = () => {
+    clearTimeout(idle); // if the server goes silent for too long, give up instead of waiting forever
+    idle = setTimeout(() => controller.abort(), SLOW_TIMEOUT_MS);
+  };
+
+  let final = null;
+  let failure = null;
+  const parser = createSSEParser((name, data) => {
+    if (name === "final") final = data;
+    if (name === "error") failure = data.detail || "Something went wrong";
+    onEvent(name, data);
+  });
+
+  try {
+    resetIdle();
+    let res;
+    try {
+      res = await fetch(`${BASE_URL}/api/chat/stream`, {
+        method: "POST", headers, body: JSON.stringify({ message, web }), signal: controller.signal,
+      });
+    } catch {
+      waker.invalidate();
+      const err = new Error("Could not reach the server. It may be restarting, so please wait a minute and try again.");
+      err.status = 0;
+      throw err;
+    }
+    if (!res.ok || !res.body) {
+      const data = await res.json().catch(() => ({}));
+      const err = new Error(Array.isArray(data.detail) ? data.detail.map((d) => d.msg).join(", ") : data.detail || "Something went wrong");
+      err.status = res.status;
+      throw err;
+    }
+    waker.markOk();
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      resetIdle();
+      parser.push(decoder.decode(value, { stream: true }));
+    }
+  } catch (e) {
+    if (e.name === "AbortError") {
+      const err = new Error("This is taking too long. The server may be busy; please try again in a minute.");
+      err.status = 0;
+      throw err;
+    }
+    throw e;
+  } finally {
+    clearTimeout(idle);
+  }
+  if (failure) throw new Error(failure);
+  if (!final) {
+    const err = new Error("The connection was interrupted before the answer finished. Please try again.");
+    err.status = 0;
+    throw err;
+  }
+  return final;
+}
+
 export const api = {
   register: (payload) => request("/api/auth/register", { method: "POST", body: payload }),
   login: (payload) => request("/api/auth/login", { method: "POST", body: payload }),
@@ -101,7 +172,8 @@ export const api = {
   },
   listDocuments: () => request("/api/documents"),
   deleteDocument: (id) => request(`/api/documents/${id}`, { method: "DELETE" }),
-  chat: (message) => request("/api/chat", { method: "POST", body: { message }, timeoutMs: SLOW_TIMEOUT_MS }),
+  chat: (message, web = true) => request("/api/chat", { method: "POST", body: { message, web }, timeoutMs: SLOW_TIMEOUT_MS }),
+  chatStream,
   chatHistory: () => request("/api/chat/history"),
   clearChat: () => request("/api/chat/history", { method: "DELETE" }),
 };

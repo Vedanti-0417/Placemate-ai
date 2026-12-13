@@ -141,3 +141,14 @@ input[type="file"] { padding: 7px; }
 .msg.bot .badge { margin-top: 4px; align-self: flex-start; }
 .dots::after { content: ""; animation: dots 1.2s steps(4, end) infinite; }
 @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75%, 100% { content: "..."; } }
+
+/* ---- web sources, streaming ---- */
+.badge.web { background: #dbeafe; color: #1e40af; margin-top: 4px; align-self: flex-start; }
+.web-sources { font-size: 0.85rem; margin-top: 6px; }
+.web-sources ol { margin: 4px 0 0; padding-inline-start: 1.3em; }
+.web-sources a { color: #4338ca; overflow-wrap: anywhere; }
+.search-suggestions { width: 100%; max-width: 520px; height: 56px; border: 0; margin-top: 6px; }
+.web-toggle { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 0.82rem; font-weight: 400; color: #4b5563; }
+.web-toggle input { width: auto; }
+.cursor { display: inline-block; width: 7px; height: 1em; margin-inline-start: 2px; vertical-align: text-bottom; background: #4f46e5; animation: blink 1s steps(2, start) infinite; }
+@keyframes blink { to { visibility: hidden; } }

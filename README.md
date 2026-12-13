@@ -111,5 +111,5 @@ render.yaml         Render deployment blueprint
 - [x] Day 3: resume analyzer (PDF upload, AI review via Gemini/Claude, rule-based fallback), 49 tests
 - [x] Day 4: RAG interview coach (upload notes, chunking, vector/keyword search, cited answers), 91 tests
 - [x] Day 5: n8n reminder automation (preview + secured endpoints + importable workflow), login lock-out, error handling, 135 tests
-- [x] Day 6: Docker + compose, CI (lint, SQLite + PostgreSQL tests, image build), Render blueprint, production safety checks, 188 backend tests (93% coverage) + 17 frontend tests
+- [x] Day 6: Docker + compose, CI (lint, SQLite + PostgreSQL tests, image build), Render blueprint, production safety checks, 241 backend tests (94% coverage) + 24 frontend tests
 - [ ] Day 7: documentation, demo prep

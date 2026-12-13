@@ -19,6 +19,7 @@ export default function Coach() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [web, setWeb] = useState(true); // may the coach look at web sources when the notes do not cover a question?
   const [error, setError] = useState("");
   const bottomRef = useRef(null);
 
@@ -45,18 +46,53 @@ export default function Coach() {
     setError("");
     setInput("");
     setBusy(true);
-    setMessages((m) => [...m, { id: `tmp-${Date.now()}`, role: "user", content: message }]);
+    const id = `bot-${Date.now()}`;
+    setMessages((m) => [
+      ...m,
+      { id: `tmp-${Date.now()}`, role: "user", content: message },
+      { id, role: "assistant", content: "", mode: "ai", streaming: true, status: "", sources: [], web_sources: [] },
+    ]);
+    const update = (patch) => setMessages((m) => m.map((x) => (x.id === id ? { ...x, ...patch } : x)));
     const started = performance.now();
+    let shown = "";
+    let firstWord = null;
+    const finish = (res) =>
+      update({
+        content: res.answer, sources: res.sources, web_sources: res.web_sources, search_suggestions: res.search_suggestions,
+        notice: res.notice, mode: res.mode, streaming: false, status: "",
+        timing: { total: performance.now() - started, firstWord },
+      });
     try {
-      const res = await api.chat(message);
-      const timing = { total: performance.now() - started, search: res.retrieval_ms, ai: res.llm_ms };
-      setMessages((m) => [
-        ...m,
-        { id: `bot-${Date.now()}`, role: "assistant", content: res.answer, sources: res.sources, notice: res.notice, mode: res.mode, timing },
-      ]);
+      // Words appear as the AI writes them, instead of one long wait
+      const res = await api.chatStream(message, {
+        web,
+        onEvent: (name, data) => {
+          if (name === "status") update({ status: data.message });
+          if (name === "delta") {
+            if (firstWord === null) firstWord = performance.now() - started;
+            shown += data.text;
+            update({ content: shown });
+          }
+        },
+      });
+      finish(res);
     } catch (err) {
-      if (err.status === 401) logout();
-      else setError(err.message);
+      if (err.status === 401) {
+        logout();
+      } else if (err.status === 0 && !shown) {
+        // streaming could not start (for example a proxy blocking it): ask for the whole answer instead
+        try {
+          finish(await api.chat(message, web));
+        } catch (err2) {
+          setMessages((m) => m.filter((x) => x.id !== id));
+          setError(err2.message);
+        }
+      } else if (shown) {
+        update({ streaming: false, status: "", notice: err.message }); // keep what already arrived
+      } else {
+        setMessages((m) => m.filter((x) => x.id !== id));
+        setError(err.message);
+      }
     } finally {
       setBusy(false);
     }
@@ -96,7 +132,6 @@ export default function Coach() {
               </div>
             )}
             {messages.map((m) => <ChatMessage key={m.id} message={m} />)}
-            {busy && <div className="msg bot"><div className="bubble typing">Thinking<span className="dots" /></div></div>}
             <div ref={bottomRef} />
           </div>
 
@@ -105,6 +140,10 @@ export default function Coach() {
             <input value={input} onChange={(e) => setInput(e.target.value)} maxLength={2000} placeholder="Ask in any language..." dir="auto" lang="" />
             <button disabled={busy || !input.trim()}>Send</button>
           </form>
+          <label className="web-toggle">
+            <input type="checkbox" checked={web} onChange={(e) => setWeb(e.target.checked)} />
+            Search the web (Wikipedia, Stack Overflow) when my notes don&apos;t cover the question
+          </label>
         </div>
       </div>
     </div>

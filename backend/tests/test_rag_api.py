@@ -38,6 +38,16 @@ def _enable_ai(monkeypatch, fake):
     monkeypatch.setattr(settings, "gemini_api_key", "fake-key")
     monkeypatch.setattr(llm, "generate_text", fake)
 
+    def fake_stream(system, user, *, google_search=False):
+        """Behaves like the real streaming client: the text arrives in two pieces."""
+        text = fake(system, user)  # raising LLMError here simulates a provider failure
+        middle = len(text) // 2
+        for piece in (text[:middle], text[middle:]):
+            if piece:
+                yield {"type": "text", "text": piece}
+
+    monkeypatch.setattr(llm, "stream_text", fake_stream)
+
 
 # ================= documents =================
 def test_upload_text_document(client, auth_headers):

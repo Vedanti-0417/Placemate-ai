@@ -11,10 +11,12 @@ Two ways to run PlaceMate AI beyond `uvicorn` + `npm run dev`:
 
 | Piece | Status |
 |---|---|
-| All tests on PostgreSQL 16 (not only SQLite) | Verified (188 passed, 93% coverage) |
+| All tests on PostgreSQL 16 (not only SQLite) | Verified (241 passed, 94% coverage) |
 | Backend with **runtime-only** packages, `ENVIRONMENT=production`, Render-style `postgres://` URL | Verified (register, login, CORS, rows saved in Postgres) |
 | Frontend build in all 3 modes (same-site, remote API, dev) | Verified |
 | nginx config: SPA routing, API proxy, 5 MB upload limit, headers | Verified with a real nginx |
+| Streaming chat: real HTTP stream from a fake Gemini server through the real backend, on SQLite and on PostgreSQL; pieces arrive one by one through nginx | Verified |
+| Real calls to Wikipedia, Stack Overflow and Google Search grounding | **Not verified** (the build environment cannot reach those sites). Request formats follow their public API documentation, and every failure falls back safely |
 | `docker compose` and the two Dockerfiles | **Not run** (no Docker where this was built). CI builds them for you, see below |
 | `render.yaml` on Render | **Not run.** YAML is valid and follows Render's documented fields; Render validates it when you apply it |
 
@@ -117,6 +119,15 @@ Older versions of this app hid every crash behind the "cannot reach the server" 
 - If the notes do not cover the question it still answers from general knowledge, and the answer is labelled "AI general knowledge (not from your notes)". Answers that use the notes show "From your notes + AI" and list only the notes actually cited.
 - For **big** note sets in a different language from the question, keyword search cannot bridge the languages. Turn on meaning-based search: `EMBEDDING_PROVIDER=gemini`, then re-upload the notes.
 - To trade speed for deeper reasoning, raise `GEMINI_THINKING_LEVEL` (default `low`).
+
+**Answers from the web (when the notes do not cover a question).**
+- With an AI key on, the coach first checks your notes. If they do not cover the question, it fetches **Wikipedia** (in the language of the question when that language has its own Wikipedia, e.g. Hindi, Marathi, Arabic, Chinese) and, for programming questions, **Stack Overflow**. The AI answers from those excerpts, names the site in its sentence, and the page lists the web pages used under the answer.
+- It does **not** search for greetings or follow-ups like "explain more". The student can switch web search off with the checkbox under the chat box.
+- `WEB_SEARCH_PROVIDER`: `open` (default, free), `google`, or `off`. Wikimedia asks every program to identify itself, so set `WEB_USER_AGENT` to your project name and email.
+- **Google Search grounding is not available on the free Gemini tier** (Google's pricing page lists it as paid-tier only: a monthly allowance of free searches, then a per-search charge). If you set `WEB_SEARCH_PROVIDER=google` with a free key, the request is refused and the app falls back to the free sources automatically. When Google Search *is* used, Google requires its "Search Suggestions" box to be shown; the website does that.
+- With **no AI key**, the coach can still show matching Wikipedia/Stack Overflow excerpts with links, but it cannot write an answer.
+
+**Streaming.** The answer now appears word by word (`POST /api/chat/stream`), so the first words show up in about a second instead of after the whole answer is finished. The total time to finish is the same. If streaming cannot start (for example, a proxy blocks it), the website automatically asks for the whole answer instead. For more speed, set `GEMINI_MODEL` to a "Flash-Lite" model (check Google's current model list for the exact name), and keep `GEMINI_THINKING_LEVEL=low`.
 
 **Old database, new code.** If you deployed an earlier version, the live database may lack newer columns. The app now adds missing columns at startup (see `app/schema_sync.py`) and logs `Schema sync: added missing column ...`.
 

@@ -32,6 +32,10 @@ services:
         sync: false                  # same address, used inside reminder emails
       - key: LLM_PROVIDER
         value: none                  # change to gemini + add GEMINI_API_KEY for AI features
+      - key: WEB_SEARCH_PROVIDER
+        value: open                  # free Wikipedia + Stack Overflow when the notes don't cover a question
+      - key: WEB_USER_AGENT
+        value: PlaceMateAI/1.0 (student project; replace with your email)
 
   # ---- Website (static files on a CDN) ----
   - type: web
